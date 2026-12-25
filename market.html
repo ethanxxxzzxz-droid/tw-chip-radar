@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台股大盤盤後籌碼與族群輪動總覽 (2026-12-24)</title>
+<style>
+
+  :root {
+    --bg: #050a14;
+    --bg-grid: rgba(56, 189, 248, 0.032);
+    --panel: rgba(11, 19, 34, 0.88);
+    --panel-2: #0f1a2e;
+    --panel-solid: #0b1322;
+    --row-alt: rgba(14, 24, 42, 0.65);
+    --row-hover: rgba(14, 116, 188, 0.16);
+    --row-sel: linear-gradient(90deg, rgba(2, 132, 199, 0.28) 0%, rgba(15, 29, 52, 0.9) 100%);
+    --border: rgba(71, 115, 168, 0.28);
+    --border-strong: rgba(56, 189, 248, 0.42);
+    --text: #eaf2ff;
+    --muted: #8ea4c2;
+    --yellow: #f4c860;
+    --fubon-blue: #0077d4;
+    --fubon-blue-2: #0ea5e9;
+    --up: #ff4d6a;
+    --down: #18d18a;
+    --bar-buy: linear-gradient(270deg, rgba(255, 77, 106, 0.78) 0%, rgba(255, 77, 106, 0.16) 100%);
+    --bar-sell: linear-gradient(90deg, rgba(24, 209, 138, 0.72) 0%, rgba(24, 209, 138, 0.16) 100%);
+    --warn: #f5b025;
+    --danger: #fb4c6e;
+    --cyan: #22d3ee;
+    --glow-blue: 0 0 0 1px rgba(56, 189, 248, 0.22), 0 8px 24px rgba(0, 12, 32, 0.45);
+    --glow-cyan: 0 0 14px rgba(34, 211, 238, 0.26);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; }
+  /* 細長暗色科技捲軸 */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: rgba(5, 10, 20, 0.4); }
+  ::-webkit-scrollbar-thumb { background: rgba(71, 115, 168, 0.42); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.62); }
+
+  .up { color: var(--up) !important; }
+  .down { color: var(--down) !important; }
+  .flat { color: #dbeafe !important; }
+  .warn-txt { color: var(--warn) !important; }
+  .danger-txt { color: var(--danger) !important; }
+  .cyan-txt { color: var(--cyan) !important; }
+
+  /* 頂部高密度大盤盤後條（磨砂玻璃科技列） */
+  .mkt-strip {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px 14px; padding: 8px 16px;
+    background: linear-gradient(90deg, rgba(6, 14, 28, 0.96) 0%, rgba(10, 22, 42, 0.94) 55%, rgba(6, 14, 28, 0.96) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 16px rgba(0, 8, 24, 0.55);
+    font-size: 12px; flex-shrink: 0; flex-wrap: wrap;
+    position: relative; z-index: 20;
+  }
+  .mkt-strip.light-green { border-left: 3px solid var(--down); }
+  .mkt-strip.light-yellow { border-left: 3px solid var(--warn); background: linear-gradient(90deg, rgba(32, 24, 6, 0.92) 0%, rgba(10, 20, 38, 0.95) 60%); }
+  .mkt-strip.light-red { border-left: 3px solid var(--danger); background: linear-gradient(90deg, rgba(38, 10, 20, 0.94) 0%, rgba(10, 20, 38, 0.95) 60%); }
+  .mkt-left, .mkt-right { display: flex; align-items: center; gap: 7px 10px; flex-wrap: wrap; }
+  .strip-kv {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 6px;
+    background: rgba(16, 30, 52, 0.55); border: 1px solid rgba(71, 115, 168, 0.16);
+    color: #cbd5e1; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .strip-sep { color: rgba(71, 115, 168, 0.4); user-select: none; }
+  .mkt-light-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 12px; border-radius: 999px; font-weight: 700; font-size: 12px; cursor: pointer;
+    white-space: nowrap; transition: all 0.18s ease; letter-spacing: 0.2px;
+  }
+  .mkt-light-pill.green {
+    background: rgba(24, 209, 138, 0.14); color: #5ef2b6;
+    border: 1px solid rgba(24, 209, 138, 0.48); box-shadow: 0 0 12px rgba(24, 209, 138, 0.18);
+  }
+  .mkt-light-pill.yellow {
+    background: rgba(245, 176, 37, 0.15); color: #ffd470;
+    border: 1px solid rgba(245, 176, 37, 0.52); box-shadow: 0 0 12px rgba(245, 176, 37, 0.18);
+  }
+  .mkt-light-pill.red {
+    background: rgba(251, 76, 110, 0.18); color: #ff9cb0;
+    border: 1px solid rgba(251, 76, 110, 0.55); box-shadow: 0 0 14px rgba(251, 76, 110, 0.22);
+  }
+  .mkt-light-pill:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  .status-dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  }
+  .status-dot.green { background: #18d18a; box-shadow: 0 0 8px rgba(24, 209, 138, 0.85); }
+  .status-dot.yellow { background: #f5b025; box-shadow: 0 0 8px rgba(245, 176, 37, 0.85); }
+  .status-dot.red { background: #fb4c6e; box-shadow: 0 0 8px rgba(251, 76, 110, 0.85); }
+
+  .mini-tag {
+    display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+    line-height: 1.35; white-space: nowrap; letter-spacing: 0.1px;
+  }
+  .mini-tag.amber { background: rgba(245, 176, 37, 0.15); color: #ffd470; border: 1px solid rgba(245, 176, 37, 0.42); }
+  .mini-tag.red { background: rgba(251, 76, 110, 0.16); color: #ff9cb0; border: 1px solid rgba(251, 76, 110, 0.45); }
+  .mini-tag.cyan { background: rgba(34, 211, 238, 0.14); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.4); }
+  .mini-tag.green { background: rgba(24, 209, 138, 0.14); color: #6ee7b7; border: 1px solid rgba(24, 209, 138, 0.4); }
+  .mini-tag.purple { background: rgba(167, 139, 250, 0.16); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.42); }
+
+  .nav-link-btn, .strip-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(18, 33, 56, 0.85); color: #dbeafe; border: 1px solid var(--border);
+    padding: 4px 11px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 700;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+  .nav-link-btn:hover, .strip-btn:hover {
+    background: rgba(14, 116, 188, 0.28); color: #fff; border-color: var(--border-strong);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.18);
+  }
+  .strip-btn.active {
+    background: linear-gradient(135deg, #0077d4 0%, #06b6d4 100%);
+    color: #fff; border-color: #67e8f9; box-shadow: var(--glow-cyan);
+  }
+  .nav-link-btn.v1-link { background: rgba(15, 23, 42, 0.72); color: #94a3b8; border-color: rgba(71, 85, 105, 0.45); }
+  .nav-link-btn.v1-link:hover { color: #f8fafc; border-color: #64748b; }
+
+  .pos-alert-btn {
+    background: rgba(245, 176, 37, 0.14); color: #ffd470; border: 1px solid rgba(245, 176, 37, 0.45);
+    padding: 4px 11px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+  .pos-alert-btn:hover { filter: brightness(1.12); }
+  .pos-alert-btn.urgent {
+    background: rgba(251, 76, 110, 0.2); color: #fecdd3; border-color: #fb4c6e;
+    box-shadow: 0 0 12px rgba(251, 76, 110, 0.25);
+  }
+
+  /* 歷史日期切換器 */
+  .board-date-box { display: inline-flex; align-items: center; gap: 4px; }
+  .board-date-select, .single-date-select {
+    background: rgba(13, 25, 44, 0.92); color: var(--cyan); border: 1px solid var(--border);
+    padding: 4px 9px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 700; outline: none; cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .board-date-select:hover, .single-date-select:hover,
+  .board-date-select:focus, .single-date-select:focus { border-color: var(--cyan); }
+  .date-step-btn {
+    background: rgba(18, 33, 56, 0.85); color: #cbd5e1; border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: var(--radius-sm); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .date-step-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #0077d4 0%, #0ea5e9 100%);
+    color: #fff; border-color: #7dd3fc;
+  }
+  .date-step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .back-latest-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    background: rgba(34, 211, 238, 0.14); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.42);
+    text-decoration: none; transition: all 0.15s ease;
+  }
+  .back-latest-pill:hover { background: rgba(34, 211, 238, 0.28); color: #fff; }
+
+  /* 共用卡片與表格（科技玻璃層次） */
+  .card-box {
+    background: linear-gradient(180deg, rgba(14, 24, 42, 0.9) 0%, rgba(9, 16, 30, 0.92) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 13px 15px;
+    box-shadow: 0 4px 18px rgba(0, 8, 22, 0.35);
+    transition: border-color 0.18s ease;
+  }
+  .card-box:hover { border-color: rgba(56, 189, 248, 0.34); }
+  .card-title {
+    font-size: 13.5px; font-weight: 700; color: #e2f1ff; margin: 0 0 10px 0;
+    padding-bottom: 7px; border-bottom: 1px solid rgba(71, 115, 168, 0.18);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    letter-spacing: 0.2px;
+  }
+  .tbl-wrap { overflow-x: auto; border-radius: var(--radius-sm); }
+  table.sub-tbl {
+    width: 100%; border-collapse: collapse; font-size: 12.5px;
+    background: rgba(9, 16, 29, 0.85); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden;
+  }
+  table.sub-tbl th {
+    background: rgba(16, 31, 56, 0.95); color: #9ec0e6; font-weight: 600;
+    padding: 8px 9px; text-align: right; border-bottom: 1px solid var(--border);
+    white-space: nowrap; position: sticky; top: 0; z-index: 1; font-size: 11.5px; letter-spacing: 0.2px;
+  }
+  table.sub-tbl th:first-child, table.sub-tbl th.left-col { text-align: left; }
+  table.sub-tbl td {
+    padding: 7px 9px; border-bottom: 1px solid rgba(51, 82, 122, 0.22);
+    text-align: right; vertical-align: middle; font-variant-numeric: tabular-nums;
+  }
+  table.sub-tbl td:first-child, table.sub-tbl td.left-col { text-align: left; }
+  table.sub-tbl tbody tr:hover { background: var(--row-hover); }
+  table.sub-tbl tbody tr.clickable-row { cursor: pointer; }
+  table.sub-tbl tbody tr.clickable-row:hover { background: rgba(14, 116, 188, 0.24); }
+
+  /* 大盤四宮格與燈號英雄卡 */
+  .macro-hero {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    padding: 14px 18px; border-radius: var(--radius-lg); margin-bottom: 14px;
+    border: 1px solid var(--border);
+    box-shadow: var(--glow-blue);
+  }
+  .macro-hero.green { background: linear-gradient(110deg, rgba(24, 209, 138, 0.14) 0%, rgba(11, 20, 36, 0.94) 55%); border-left: 4px solid var(--down); }
+  .macro-hero.yellow { background: linear-gradient(110deg, rgba(245, 176, 37, 0.14) 0%, rgba(11, 20, 36, 0.94) 55%); border-left: 4px solid var(--warn); }
+  .macro-hero.red { background: linear-gradient(110deg, rgba(251, 76, 110, 0.16) 0%, rgba(15, 14, 28, 0.95) 55%); border-left: 4px solid var(--danger); }
+  .macro-quad-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 1100px) { .macro-quad-grid { grid-template-columns: 1fr; } }
+  .svg-chart-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 1280px) { .svg-chart-grid { grid-template-columns: 1fr; } }
+  .kv-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed rgba(71, 115, 168, 0.22); font-size: 12.5px; gap: 8px; }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-lbl { color: var(--muted); }
+  .kv-val { font-weight: 700; font-variant-numeric: tabular-nums; color: #eaf2ff; }
+
+  .retail-gauge-track {
+    position: relative; height: 10px; background: rgba(16, 30, 52, 0.9); border-radius: 999px; overflow: hidden;
+    margin: 7px 0 4px 0; border: 1px solid var(--border);
+  }
+  .retail-gauge-center { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #cbd5e1; z-index: 2; }
+  .retail-gauge-mark-l { position: absolute; left: 25%; top: 0; bottom: 0; width: 1px; background: rgba(34, 211, 238, 0.55); z-index: 1; }
+  .retail-gauge-mark-r { position: absolute; left: 75%; top: 0; bottom: 0; width: 1px; background: rgba(245, 176, 37, 0.6); z-index: 1; }
+
+  .b-pill {
+    display: inline-block; padding: 1px 7px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 600; white-space: nowrap;
+    background: rgba(30, 48, 76, 0.7); color: #cbd5e1; border: 1px solid rgba(71, 115, 168, 0.35);
+  }
+  .b-pill.leek { background: rgba(24, 209, 138, 0.14); color: #6ee7b7; border-color: rgba(24, 209, 138, 0.45); }
+  .b-pill.dt { background: rgba(245, 176, 37, 0.14); color: #fcd34d; border-color: rgba(245, 176, 37, 0.45); }
+  .b-pill.hedge { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.32); }
+  .b-pill.danger { background: rgba(251, 76, 110, 0.2); color: #fda4af; border-color: rgba(251, 76, 110, 0.6); }
+  .b-pill.foreign { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.42); }
+  .b-pill.gov { background: rgba(129, 140, 248, 0.16); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.42); }
+  .b-pill.geo { background: rgba(192, 132, 252, 0.16); color: #e9d5ff; border-color: rgba(192, 132, 252, 0.42); }
+  .b-pill.neutral { background: rgba(30, 48, 76, 0.65); color: #cbd5e1; border-color: rgba(71, 115, 168, 0.38); }
+  .b-pill.streak { background: rgba(255, 77, 106, 0.14); color: #fda4af; border-color: rgba(255, 77, 106, 0.4); }
+
+  /* V2 評分膠囊 (0..100: S/A 紅金、B 中性、C/D 綠) */
+  .v2-score-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+    font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: 0.2px;
+  }
+  .v2-sc-S { background: linear-gradient(135deg, rgba(255, 77, 106, 0.32), rgba(244, 200, 96, 0.28)); color: #ffe58f; border: 1px solid rgba(255, 120, 135, 0.72); box-shadow: 0 0 8px rgba(255, 77, 106, 0.22); }
+  .v2-sc-A { background: rgba(255, 77, 106, 0.18); color: #ffb3c0; border: 1px solid rgba(255, 77, 106, 0.48); }
+  .v2-sc-B { background: rgba(30, 48, 76, 0.75); color: #cbd5e1; border: 1px solid rgba(71, 115, 168, 0.38); }
+  .v2-sc-C { background: rgba(24, 209, 138, 0.12); color: #6ee7b7; border: 1px solid rgba(24, 209, 138, 0.36); }
+  .v2-sc-D { background: rgba(24, 209, 138, 0.2); color: #5ef2b6; border: 1px solid rgba(24, 209, 138, 0.55); }
+
+  /* 位階膠囊 */
+  .stage-pill {
+    display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+  }
+  .st-COST_LOW { background: rgba(255, 77, 106, 0.16); color: #ffb3c0; border: 1px solid rgba(255, 77, 106, 0.42); }
+  .st-BREAKOUT { background: rgba(244, 200, 96, 0.15); color: #ffe08a; border: 1px solid rgba(244, 200, 96, 0.42); }
+  .st-EXTENDED { background: rgba(245, 176, 37, 0.16); color: #fdba74; border: 1px solid rgba(245, 176, 37, 0.46); }
+  .st-TRAPPED { background: rgba(24, 209, 138, 0.14); color: #6ee7b7; border: 1px solid rgba(24, 209, 138, 0.4); }
+  .st-SIDEWAYS, .st-NO_DATA { background: rgba(22, 36, 58, 0.72); color: #94a3b8; border: 1px solid rgba(71, 115, 168, 0.3); }
+
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 65% 40% at 15% 0%, rgba(0, 119, 212, 0.16), transparent 65%),
+      radial-gradient(ellipse 50% 35% at 88% 4%, rgba(34, 211, 238, 0.09), transparent 60%),
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: auto, auto, 36px 36px, 36px 36px;
+    color: var(--text);
+    font-family: "Inter", "Noto Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13.5px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .market-page-wrap { max-width: 1520px; margin: 0 auto; padding: 16px 20px 40px 20px; }
+  .market-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 12px 20px;
+    background: linear-gradient(90deg, rgba(6, 14, 28, 0.94) 0%, rgba(10, 22, 42, 0.92) 55%, rgba(6, 14, 28, 0.94) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 18px rgba(0, 8, 24, 0.55);
+    position: sticky; top: 0; z-index: 10;
+  }
+</style>
+</head>
+<body>
+<header class="market-topbar">
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <span style="display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:800;color:#eaf2ff;letter-spacing:0.3px;">
+      <span style="width:4px;height:18px;border-radius:999px;background:linear-gradient(180deg,#22d3ee,#0077d4);box-shadow:0 0 10px rgba(34,211,238,0.6);"></span>
+      台股大盤盤後籌碼與自選族群資金總覽
+    </span>
+    <span class="mini-tag cyan" style="font-size:11.5px;padding:2px 9px;">資料日：2026-12-24</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <a class="nav-link-btn" style="background:linear-gradient(135deg,#0077d4 0%,#06b6d4 100%);border-color:#67e8f9;color:#fff;box-shadow:0 0 12px rgba(34,211,238,0.22);" href="index.html">前往 V2 個股籌碼看板</a>
+    
+  </div>
+</header>
+<main class="market-page-wrap" id="marketMain"></main>
+<script>
+const MACRO_RAW = {"trade_date": "2026-12-24", "light": "RED", "light_emoji": "🔴", "light_label": "大盤紅燈・停開新倉", "exposure_pct": 0, "suggested_exposure_pct": 0, "light_reasons": ["加權與櫃買同步跌破月線", "自選股站上月線廣度僅29.7%"], "watchlist_breadth_ma20_pct": 29.7, "taiex": {"open": 37460.48, "high": 38215.63, "low": 37460.48, "close": 38040.02, "chg_pts": 768.89, "chg_pct": 2.06, "ret_5d_pct": -0.59, "ma20": 38930.89, "above_ma20": false, "ma20_slope_up": true, "turnover_yi": 5882.95, "vol_ratio_20d": 0.77}, "otc": {"open": 290.22, "high": 290.22, "low": 290.22, "close": 290.22, "chg_pts": 0.28, "chg_pct": 0.1, "ret_5d_pct": -4.41, "ma20": 300.95, "above_ma20": false, "ma20_slope_up": true, "turnover_yi": 1407.91, "vol_ratio_20d": 0.91}, "breadth": {"twse_up": 651, "twse_limit_up": 18, "twse_down": 321, "twse_limit_down": 1, "twse_flat": 105, "adv_dec_ratio": 2.03, "up_share_pct": 60.45}, "spot_insti": {"twse_foreign_yi": 253.0, "twse_trust_yi": -49.9, "twse_dealer_self_yi": 14.51, "twse_dealer_hedge_yi": 6.18, "twse_total_yi": 223.79, "tpex_foreign_yi": 63.7, "tpex_trust_yi": -57.31, "tpex_dealer_self_yi": 1.75, "tpex_dealer_hedge_yi": 1.76, "tpex_total_yi": 9.9, "total_foreign_yi": 316.7, "total_trust_yi": -107.21, "total_dealer_self_yi": 16.26, "total_dealer_hedge_yi": 7.94, "total_insti_yi": 233.69, "total_foreign_5d_yi": 190.98, "total_trust_5d_yi": -178.84, "total_dealer_self_5d_yi": -14.54, "total_dealer_hedge_5d_yi": -29.53, "total_insti_5d_yi": -31.93, "foreign_streak": 2, "trust_streak": -2, "dealer_self_streak": 1, "dealer_hedge_streak": 1}, "derivatives": {"txf_foreign_net_oi": -99484, "txf_trust_net_oi": 98617, "txf_dealer_net_oi": -2671, "txf_foreign_oi_chg_1d": -881, "txf_foreign_oi_avg_20d": -101841.9, "mxf_foreign_net_oi": 1387, "mxf_trust_net_oi": -36, "mxf_dealer_net_oi": -6450, "mxf_3insti_net_oi": -5099, "mxf_retail_net_oi": 5099, "mxf_total_oi": 24333, "tmf_foreign_net_oi": 14450, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -30144, "tmf_3insti_net_oi": -15694, "tmf_retail_net_oi": 15694, "tmf_total_oi": 81896, "combined_retail_tmf_equiv_net": 41189, "combined_total_tmf_equiv_oi": 203561, "retail_long_short_ratio_pct": 20.23, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 125.24, "pc_oi_ratio_pct": 59.95, "pc_data_date": "2026-12-24"}, "margin": {"data_date": "2026-12-24", "is_same_day": true, "twse_margin_bal_yi": 4203.95, "twse_margin_chg_1d_yi": 1.65, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 240891, "twse_short_chg_1d_lots": 15675}, "history_20d": [{"trade_date": "2026-12-24", "taiex": {"open": 37460.48, "high": 38215.63, "low": 37460.48, "close": 38040.02, "chg_pts": 768.89, "chg_pct": 2.06, "ret_5d_pct": -0.59, "ma20": 38930.89, "above_ma20": false, "ma20_slope_up": true, "turnover_yi": 5882.95, "vol_ratio_20d": 0.77}, "otc": {"open": 290.22, "high": 290.22, "low": 290.22, "close": 290.22, "chg_pts": 0.28, "chg_pct": 0.1, "ret_5d_pct": -4.41, "ma20": 300.95, "above_ma20": false, "ma20_slope_up": true, "turnover_yi": 1407.91, "vol_ratio_20d": 0.91}, "breadth": {"twse_up": 651, "twse_limit_up": 18, "twse_down": 321, "twse_limit_down": 1, "twse_flat": 105, "adv_dec_ratio": 2.03, "up_share_pct": 60.45}, "spot_insti": {"twse_foreign_yi": 253.0, "twse_trust_yi": -49.9, "twse_dealer_self_yi": 14.51, "twse_dealer_hedge_yi": 6.18, "twse_total_yi": 223.79, "tpex_foreign_yi": 63.7, "tpex_trust_yi": -57.31, "tpex_dealer_self_yi": 1.75, "tpex_dealer_hedge_yi": 1.76, "tpex_total_yi": 9.9, "total_foreign_yi": 316.7, "total_trust_yi": -107.21, "total_dealer_self_yi": 16.26, "total_dealer_hedge_yi": 7.94, "total_insti_yi": 233.69, "total_foreign_5d_yi": 190.98, "total_trust_5d_yi": -178.84, "total_dealer_self_5d_yi": -14.54, "total_dealer_hedge_5d_yi": -29.53, "total_insti_5d_yi": -31.93, "foreign_streak": 2, "trust_streak": -2, "dealer_self_streak": 1, "dealer_hedge_streak": 1}, "derivatives": {"txf_foreign_net_oi": -99484, "txf_trust_net_oi": 98617, "txf_dealer_net_oi": -2671, "txf_foreign_oi_chg_1d": -881, "txf_foreign_oi_avg_20d": -101841.9, "mxf_foreign_net_oi": 1387, "mxf_trust_net_oi": -36, "mxf_dealer_net_oi": -6450, "mxf_3insti_net_oi": -5099, "mxf_retail_net_oi": 5099, "mxf_total_oi": 24333, "tmf_foreign_net_oi": 14450, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -30144, "tmf_3insti_net_oi": -15694, "tmf_retail_net_oi": 15694, "tmf_total_oi": 81896, "combined_retail_tmf_equiv_net": 41189, "combined_total_tmf_equiv_oi": 203561, "retail_long_short_ratio_pct": 20.23, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 125.24, "pc_oi_ratio_pct": 59.95, "pc_data_date": "2026-12-24"}, "margin": {"data_date": "2026-12-24", "is_same_day": true, "twse_margin_bal_yi": 4203.95, "twse_margin_chg_1d_yi": 1.65, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 240891, "twse_short_chg_1d_lots": 15675}}, {"trade_date": "2026-12-23", "taiex": {"open": 38658.49, "high": 38658.49, "low": 37263.14, "close": 37271.13, "chg_pts": -1396.36, "chg_pct": -3.61, "ret_5d_pct": 1.1, "ma20": 38986.48, "above_ma20": false, "ma20_slope_up": true, "turnover_yi": 7329.87, "vol_ratio_20d": 0.94}, "otc": {"open": 289.94, "high": 289.94, "low": 289.94, "close": 289.94, "chg_pts": -14.07, "chg_pct": -4.63, "ret_5d_pct": -0.34, "ma20": 300.94, "above_ma20": false, "ma20_slope_up": true, "turnover_yi": 1533.23, "vol_ratio_20d": 0.99}, "breadth": {"twse_up": 187, "twse_limit_up": 13, "twse_down": 830, "twse_limit_down": 26, "twse_flat": 56, "adv_dec_ratio": 0.23, "up_share_pct": 17.43}, "spot_insti": {"twse_foreign_yi": 103.9, "twse_trust_yi": -77.19, "twse_dealer_self_yi": -35.93, "twse_dealer_hedge_yi": -22.81, "twse_total_yi": -32.04, "tpex_foreign_yi": -44.8, "tpex_trust_yi": -5.27, "tpex_dealer_self_yi": -1.17, "tpex_dealer_hedge_yi": -8.91, "tpex_total_yi": -60.15, "total_foreign_yi": 59.1, "total_trust_yi": -82.46, "total_dealer_self_yi": -37.1, "total_dealer_hedge_yi": -31.72, "total_insti_yi": -92.18, "total_foreign_5d_yi": -125.72, "total_trust_5d_yi": -71.63, "total_dealer_self_5d_yi": -30.8, "total_dealer_hedge_5d_yi": -37.47, "total_insti_5d_yi": -265.62, "foreign_streak": 1, "trust_streak": -1, "dealer_self_streak": -1, "dealer_hedge_streak": -2}, "derivatives": {"txf_foreign_net_oi": -98603, "txf_trust_net_oi": 96365, "txf_dealer_net_oi": -2083, "txf_foreign_oi_chg_1d": 6563, "txf_foreign_oi_avg_20d": -102181.4, "mxf_foreign_net_oi": 2103, "mxf_trust_net_oi": -43, "mxf_dealer_net_oi": -5156, "mxf_3insti_net_oi": -3096, "mxf_retail_net_oi": 3096, "mxf_total_oi": 26473, "tmf_foreign_net_oi": 6543, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -32617, "tmf_3insti_net_oi": -26074, "tmf_retail_net_oi": 26074, "tmf_total_oi": 82458, "combined_retail_tmf_equiv_net": 41554, "combined_total_tmf_equiv_oi": 214823, "retail_long_short_ratio_pct": 19.34, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 75.65, "pc_oi_ratio_pct": 45.46, "pc_data_date": "2026-12-23"}, "margin": {"data_date": "2026-12-22", "is_same_day": false, "twse_margin_bal_yi": 4243.33, "twse_margin_chg_1d_yi": 3.27, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 210009, "twse_short_chg_1d_lots": 17033}}, {"trade_date": "2026-12-22", "taiex": {"open": 39224.14, "high": 39538.62, "low": 38549.58, "close": 38667.49, "chg_pts": -853.2, "chg_pct": -2.16, "ret_5d_pct": 7.11, "ma20": 39032.7, "above_ma20": false, "ma20_slope_up": true, "turnover_yi": 7313.93, "vol_ratio_20d": 0.91}, "otc": {"open": 304.01, "high": 304.01, "low": 304.01, "close": 304.01, "chg_pts": -0.79, "chg_pct": -0.26, "ret_5d_pct": 8.28, "ma20": 300.24, "above_ma20": true, "ma20_slope_up": true, "turnover_yi": 1958.28, "vol_ratio_20d": 1.27}, "breadth": {"twse_up": 453, "twse_limit_up": 20, "twse_down": 522, "twse_limit_down": 5, "twse_flat": 101, "adv_dec_ratio": 0.87, "up_share_pct": 42.1}, "spot_insti": {"twse_foreign_yi": -158.11, "twse_trust_yi": -20.6, "twse_dealer_self_yi": 3.92, "twse_dealer_hedge_yi": -3.8, "twse_total_yi": -178.59, "tpex_foreign_yi": -26.71, "tpex_trust_yi": 31.43, "tpex_dealer_self_yi": 2.38, "tpex_dealer_hedge_yi": -1.95, "tpex_total_yi": 5.15, "total_foreign_yi": -184.82, "total_trust_yi": 10.83, "total_dealer_self_yi": 6.3, "total_dealer_hedge_yi": -5.75, "total_insti_yi": -173.44, "total_foreign_5d_yi": -184.82, "total_trust_5d_yi": 10.83, "total_dealer_self_5d_yi": 6.3, "total_dealer_hedge_5d_yi": -5.75, "total_insti_5d_yi": -173.44, "foreign_streak": -1, "trust_streak": 1, "dealer_self_streak": 1, "dealer_hedge_streak": -1}, "derivatives": {"txf_foreign_net_oi": -105166, "txf_trust_net_oi": 100254, "txf_dealer_net_oi": -3277, "txf_foreign_oi_chg_1d": 2322, "txf_foreign_oi_avg_20d": -102536.8, "mxf_foreign_net_oi": 1497, "mxf_trust_net_oi": -32, "mxf_dealer_net_oi": -8265, "mxf_3insti_net_oi": -6800, "mxf_retail_net_oi": 6800, "mxf_total_oi": 27675, "tmf_foreign_net_oi": 5451, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -30629, "tmf_3insti_net_oi": -25178, "tmf_retail_net_oi": 25178, "tmf_total_oi": 76110, "combined_retail_tmf_equiv_net": 59178, "combined_total_tmf_equiv_oi": 214485, "retail_long_short_ratio_pct": 27.59, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 85.16, "pc_oi_ratio_pct": 61.35, "pc_data_date": "2026-12-22"}, "margin": {"data_date": "2026-12-21", "is_same_day": false, "twse_margin_bal_yi": 4240.06, "twse_margin_chg_1d_yi": 20.33, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 192975, "twse_short_chg_1d_lots": 4992}}, {"trade_date": "2026-12-21", "taiex": {"open": 38879.71, "high": 39621.2, "low": 38759.42, "close": 39520.69, "chg_pts": 1083.31, "chg_pct": 2.82, "ret_5d_pct": 6.73, "ma20": 39105.44, "above_ma20": true, "ma20_slope_up": false, "turnover_yi": 7536.53, "vol_ratio_20d": 0.95}, "otc": {"open": 304.8, "high": 304.8, "low": 304.8, "close": 304.8, "chg_pts": 4.64, "chg_pct": 1.55, "ret_5d_pct": 6.21, "ma20": 299.7, "above_ma20": true, "ma20_slope_up": true, "turnover_yi": 1401.97, "vol_ratio_20d": 0.96}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -107488, "txf_trust_net_oi": 102386, "txf_dealer_net_oi": -3280, "txf_foreign_oi_chg_1d": -2857, "txf_foreign_oi_avg_20d": -102437.6, "mxf_foreign_net_oi": 1810, "mxf_trust_net_oi": -25, "mxf_dealer_net_oi": -7805, "mxf_3insti_net_oi": -6020, "mxf_retail_net_oi": 6020, "mxf_total_oi": 28033, "tmf_foreign_net_oi": 12198, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -24116, "tmf_3insti_net_oi": -11918, "tmf_retail_net_oi": 11918, "tmf_total_oi": 72579, "combined_retail_tmf_equiv_net": 42018, "combined_total_tmf_equiv_oi": 212744, "retail_long_short_ratio_pct": 19.75, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 90.04, "pc_oi_ratio_pct": 56.04, "pc_data_date": "2026-12-21"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-18", "taiex": {"open": 39030.44, "high": 39409.04, "low": 38131.29, "close": 38437.38, "chg_pts": 170.15, "chg_pct": 0.44, "ret_5d_pct": 4.41, "ma20": 38970.0, "above_ma20": false, "ma20_slope_up": false, "turnover_yi": 10597.04, "vol_ratio_20d": 1.31}, "otc": {"open": 300.16, "high": 300.16, "low": 300.16, "close": 300.16, "chg_pts": -3.46, "chg_pct": -1.14, "ret_5d_pct": 3.25, "ma20": 298.0, "above_ma20": true, "ma20_slope_up": false, "turnover_yi": 1900.1, "vol_ratio_20d": 1.29}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -104631, "txf_trust_net_oi": 100549, "txf_dealer_net_oi": -2171, "txf_foreign_oi_chg_1d": -2696, "txf_foreign_oi_avg_20d": -102234.8, "mxf_foreign_net_oi": 936, "mxf_trust_net_oi": -34, "mxf_dealer_net_oi": -6479, "mxf_3insti_net_oi": -5577, "mxf_retail_net_oi": 5577, "mxf_total_oi": 24152, "tmf_foreign_net_oi": 3570, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -23644, "tmf_3insti_net_oi": -20074, "tmf_retail_net_oi": 20074, "tmf_total_oi": 68054, "combined_retail_tmf_equiv_net": 47959, "combined_total_tmf_equiv_oi": 188814, "retail_long_short_ratio_pct": 25.4, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 89.17, "pc_oi_ratio_pct": 38.01, "pc_data_date": "2026-12-18"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-17", "taiex": {"open": 37487.85, "high": 38411.45, "low": 37487.85, "close": 38267.23, "chg_pts": 1400.71, "chg_pct": 3.8, "ret_5d_pct": -1.58, "ma20": 38849.79, "above_ma20": false, "ma20_slope_up": false, "turnover_yi": 7648.65, "vol_ratio_20d": 0.95}, "otc": {"open": 303.62, "high": 303.62, "low": 303.62, "close": 303.62, "chg_pts": 12.7, "chg_pct": 4.37, "ret_5d_pct": -2.14, "ma20": 296.16, "above_ma20": true, "ma20_slope_up": false, "turnover_yi": 1338.81, "vol_ratio_20d": 0.94}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -101935, "txf_trust_net_oi": 99776, "txf_dealer_net_oi": -1155, "txf_foreign_oi_chg_1d": -2364, "txf_foreign_oi_avg_20d": -97003.2, "mxf_foreign_net_oi": 373, "mxf_trust_net_oi": -36, "mxf_dealer_net_oi": -5204, "mxf_3insti_net_oi": -4867, "mxf_retail_net_oi": 4867, "mxf_total_oi": 24220, "tmf_foreign_net_oi": 11053, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -20424, "tmf_3insti_net_oi": -9371, "tmf_retail_net_oi": 9371, "tmf_total_oi": 71597, "combined_retail_tmf_equiv_net": 33706, "combined_total_tmf_equiv_oi": 192697, "retail_long_short_ratio_pct": 17.49, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 100.21, "pc_oi_ratio_pct": 56.87, "pc_data_date": "2026-12-17"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-16", "taiex": {"open": 35875.92, "high": 36947.41, "low": 34847.88, "close": 36866.52, "chg_pts": 764.46, "chg_pct": 2.12, "ret_5d_pct": -4.57, "ma20": 38857.78, "above_ma20": false, "ma20_slope_up": false, "turnover_yi": 8955.45, "vol_ratio_20d": 1.1}, "otc": {"open": 290.92, "high": 290.92, "low": 290.92, "close": 290.92, "chg_pts": 10.15, "chg_pct": 3.62, "ret_5d_pct": -3.71, "ma20": 295.25, "above_ma20": false, "ma20_slope_up": false, "turnover_yi": 1658.23, "vol_ratio_20d": 1.17}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -99571, "txf_trust_net_oi": 94826, "txf_dealer_net_oi": 120, "txf_foreign_oi_chg_1d": -6142, "txf_foreign_oi_avg_20d": -91906.4, "mxf_foreign_net_oi": 141, "mxf_trust_net_oi": -57, "mxf_dealer_net_oi": -4248, "mxf_3insti_net_oi": -4164, "mxf_retail_net_oi": 4164, "mxf_total_oi": 27991, "tmf_foreign_net_oi": 2962, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -20702, "tmf_3insti_net_oi": -17740, "tmf_retail_net_oi": 17740, "tmf_total_oi": 86532, "combined_retail_tmf_equiv_net": 38560, "combined_total_tmf_equiv_oi": 226487, "retail_long_short_ratio_pct": 17.03, "is_settlement_day": true, "settlement_note": "月結算轉倉日(留意自然到期基期跳動)", "pc_volume_ratio_pct": 93.18, "pc_oi_ratio_pct": 33.66, "pc_data_date": "2026-12-16"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-15", "taiex": {"open": 36560.97, "high": 36694.53, "low": 35980.87, "close": 36102.06, "chg_pts": -926.11, "chg_pct": -2.5, "ret_5d_pct": -7.38, "ma20": 39024.2, "above_ma20": false, "ma20_slope_up": false, "turnover_yi": 6280.26, "vol_ratio_20d": 0.76}, "otc": {"open": 280.77, "high": 280.77, "low": 280.77, "close": 280.77, "chg_pts": -6.21, "chg_pct": -2.16, "ret_5d_pct": -7.76, "ma20": 296.08, "above_ma20": false, "ma20_slope_up": false, "turnover_yi": 1245.73, "vol_ratio_20d": 0.86}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -93429, "txf_trust_net_oi": 92265, "txf_dealer_net_oi": 375, "txf_foreign_oi_chg_1d": -1497, "txf_foreign_oi_avg_20d": -86927.9, "mxf_foreign_net_oi": 774, "mxf_trust_net_oi": -64, "mxf_dealer_net_oi": 414, "mxf_3insti_net_oi": 1124, "mxf_retail_net_oi": -1124, "mxf_total_oi": 32118, "tmf_foreign_net_oi": 7867, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -55648, "tmf_3insti_net_oi": -47781, "tmf_retail_net_oi": 47781, "tmf_total_oi": 100931, "combined_retail_tmf_equiv_net": 42161, "combined_total_tmf_equiv_oi": 261521, "retail_long_short_ratio_pct": 16.12, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 100.34, "pc_oi_ratio_pct": 58.52, "pc_data_date": "2026-12-15"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-14", "taiex": {"open": 37321.96, "high": 37811.58, "low": 36908.37, "close": 37028.17, "chg_pts": 213.78, "chg_pct": 0.58, "ret_5d_pct": -4.78, "ma20": 39223.7, "above_ma20": false, "ma20_slope_up": false, "turnover_yi": 6390.77, "vol_ratio_20d": 0.76}, "otc": {"open": 286.98, "high": 286.98, "low": 286.98, "close": 286.98, "chg_pts": -3.72, "chg_pct": -1.28, "ret_5d_pct": -4.38, "ma20": 297.37, "above_ma20": false, "ma20_slope_up": false, "turnover_yi": 1317.28, "vol_ratio_20d": 0.89}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -91932, "txf_trust_net_oi": 97075, "txf_dealer_net_oi": -2235, "txf_foreign_oi_chg_1d": 4721, "txf_foreign_oi_avg_20d": -82256.4, "mxf_foreign_net_oi": 3021, "mxf_trust_net_oi": -56, "mxf_dealer_net_oi": 855, "mxf_3insti_net_oi": 3820, "mxf_retail_net_oi": -3820, "mxf_total_oi": 29504, "tmf_foreign_net_oi": 10667, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -44192, "tmf_3insti_net_oi": -33525, "tmf_retail_net_oi": 33525, "tmf_total_oi": 90786, "combined_retail_tmf_equiv_net": 14425, "combined_total_tmf_equiv_oi": 238306, "retail_long_short_ratio_pct": 6.05, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 112.54, "pc_oi_ratio_pct": 60.67, "pc_data_date": "2026-12-14"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-11", "taiex": {"open": 37758.85, "high": 37758.85, "low": 36743.82, "close": 36814.39, "chg_pts": -2065.73, "chg_pct": -5.31, "ret_5d_pct": -10.13, "ma20": 39424.29, "above_ma20": false, "ma20_slope_up": false, "turnover_yi": 6196.79, "vol_ratio_20d": 0.73}, "otc": {"open": 290.7, "high": 290.7, "low": 290.7, "close": 290.7, "chg_pts": -19.57, "chg_pct": -6.31, "ret_5d_pct": -8.56, "ma20": 298.98, "above_ma20": false, "ma20_slope_up": false, "turnover_yi": 848.7, "vol_ratio_20d": 0.57}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -96653, "txf_trust_net_oi": 94735, "txf_dealer_net_oi": 396, "txf_foreign_oi_chg_1d": 3348, "txf_foreign_oi_avg_20d": -77659.9, "mxf_foreign_net_oi": 1577, "mxf_trust_net_oi": -61, "mxf_dealer_net_oi": 1891, "mxf_3insti_net_oi": 3407, "mxf_retail_net_oi": -3407, "mxf_total_oi": 34289, "tmf_foreign_net_oi": 13, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -47800, "tmf_3insti_net_oi": -47787, "tmf_retail_net_oi": 47787, "tmf_total_oi": 94606, "combined_retail_tmf_equiv_net": 30752, "combined_total_tmf_equiv_oi": 266051, "retail_long_short_ratio_pct": 11.56, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 83.91, "pc_oi_ratio_pct": 55.75, "pc_data_date": "2026-12-11"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-10", "taiex": {"open": 39108.59, "high": 39600.83, "low": 38738.29, "close": 38880.12, "chg_pts": 246.83, "chg_pct": 0.64, "ret_5d_pct": -7.52, "ma20": 39767.33, "above_ma20": false, "ma20_slope_up": false, "turnover_yi": 6063.75, "vol_ratio_20d": 0.7}, "otc": {"open": 310.27, "high": 310.27, "low": 310.27, "close": 310.27, "chg_pts": 8.14, "chg_pct": 2.69, "ret_5d_pct": -4.51, "ma20": 301.56, "above_ma20": true, "ma20_slope_up": true, "turnover_yi": 1463.16, "vol_ratio_20d": 0.94}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -100001, "txf_trust_net_oi": 99181, "txf_dealer_net_oi": -2287, "txf_foreign_oi_chg_1d": -2538, "txf_foreign_oi_avg_20d": -72827.2, "mxf_foreign_net_oi": 3729, "mxf_trust_net_oi": -42, "mxf_dealer_net_oi": 13, "mxf_3insti_net_oi": 3700, "mxf_retail_net_oi": -3700, "mxf_total_oi": 33147, "tmf_foreign_net_oi": 12447, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -44338, "tmf_3insti_net_oi": -31891, "tmf_retail_net_oi": 31891, "tmf_total_oi": 91869, "combined_retail_tmf_equiv_net": 13391, "combined_total_tmf_equiv_oi": 257604, "retail_long_short_ratio_pct": 5.2, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 87.72, "pc_oi_ratio_pct": 54.83, "pc_data_date": "2026-12-10"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-09", "taiex": {"open": 38756.66, "high": 38967.33, "low": 38323.2, "close": 38633.29, "chg_pts": -343.52, "chg_pct": -0.88, "ret_5d_pct": -6.35, "ma20": 39814.03, "above_ma20": false, "ma20_slope_up": true, "turnover_yi": 5667.31, "vol_ratio_20d": 0.64}, "otc": {"open": 302.13, "high": 302.13, "low": 302.13, "close": 302.13, "chg_pts": -2.26, "chg_pct": -0.74, "ret_5d_pct": -2.83, "ma20": 301.1, "above_ma20": true, "ma20_slope_up": true, "turnover_yi": 1468.25, "vol_ratio_20d": 0.94}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -97463, "txf_trust_net_oi": 96888, "txf_dealer_net_oi": -1693, "txf_foreign_oi_chg_1d": -378, "txf_foreign_oi_avg_20d": -71397.0, "mxf_foreign_net_oi": 4884, "mxf_trust_net_oi": -46, "mxf_dealer_net_oi": 782, "mxf_3insti_net_oi": 5620, "mxf_retail_net_oi": -5620, "mxf_total_oi": 35691, "tmf_foreign_net_oi": 12108, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -43629, "tmf_3insti_net_oi": -31521, "tmf_retail_net_oi": 31521, "tmf_total_oi": 91614, "combined_retail_tmf_equiv_net": 3421, "combined_total_tmf_equiv_oi": 270069, "retail_long_short_ratio_pct": 1.27, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 90.92, "pc_oi_ratio_pct": 52.61, "pc_data_date": "2026-12-09"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-08", "taiex": {"open": 38663.35, "high": 39253.95, "low": 38243.98, "close": 38976.81, "chg_pts": 90.53, "chg_pct": 0.23, "ret_5d_pct": -6.17, "ma20": 39879.62, "above_ma20": false, "ma20_slope_up": true, "turnover_yi": 6299.35, "vol_ratio_20d": 0.7}, "otc": {"open": 304.39, "high": 304.39, "low": 304.39, "close": 304.39, "chg_pts": 4.26, "chg_pct": 1.42, "ret_5d_pct": -4.12, "ma20": 301.05, "above_ma20": true, "ma20_slope_up": true, "turnover_yi": 1529.84, "vol_ratio_20d": 0.98}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -97085, "txf_trust_net_oi": 96981, "txf_dealer_net_oi": -1790, "txf_foreign_oi_chg_1d": -107, "txf_foreign_oi_avg_20d": -69948.9, "mxf_foreign_net_oi": 3678, "mxf_trust_net_oi": -43, "mxf_dealer_net_oi": 656, "mxf_3insti_net_oi": 4291, "mxf_retail_net_oi": -4291, "mxf_total_oi": 35624, "tmf_foreign_net_oi": 12995, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -41823, "tmf_3insti_net_oi": -28828, "tmf_retail_net_oi": 28828, "tmf_total_oi": 89526, "combined_retail_tmf_equiv_net": 7373, "combined_total_tmf_equiv_oi": 267646, "retail_long_short_ratio_pct": 2.75, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 95.05, "pc_oi_ratio_pct": 50.57, "pc_data_date": "2026-12-08"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-07", "taiex": {"open": 40456.67, "high": 40456.67, "low": 38886.28, "close": 38886.28, "chg_pts": -2077.18, "chg_pct": -5.07, "ret_5d_pct": -5.43, "ma20": 39932.73, "above_ma20": false, "ma20_slope_up": true, "turnover_yi": 6914.08, "vol_ratio_20d": 0.75}, "otc": {"open": 300.13, "high": 300.13, "low": 300.13, "close": 300.13, "chg_pts": -17.77, "chg_pct": -5.59, "ret_5d_pct": -0.98, "ma20": 300.85, "above_ma20": false, "ma20_slope_up": true, "turnover_yi": 1117.41, "vol_ratio_20d": 0.71}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -96978, "txf_trust_net_oi": 97036, "txf_dealer_net_oi": -1920, "txf_foreign_oi_chg_1d": 6608, "txf_foreign_oi_avg_20d": -68352.6, "mxf_foreign_net_oi": 5236, "mxf_trust_net_oi": -43, "mxf_dealer_net_oi": 262, "mxf_3insti_net_oi": 5455, "mxf_retail_net_oi": -5455, "mxf_total_oi": 36401, "tmf_foreign_net_oi": 10428, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -44209, "tmf_3insti_net_oi": -33781, "tmf_retail_net_oi": 33781, "tmf_total_oi": 90844, "combined_retail_tmf_equiv_net": 6506, "combined_total_tmf_equiv_oi": 272849, "retail_long_short_ratio_pct": 2.38, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 79.43, "pc_oi_ratio_pct": 54.86, "pc_data_date": "2026-12-07"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-04", "taiex": {"open": 42348.64, "high": 42466.63, "low": 40937.9, "close": 40963.46, "chg_pts": -1079.63, "chg_pct": -2.57, "ret_5d_pct": 4.21, "ma20": 39998.13, "above_ma20": true, "ma20_slope_up": true, "turnover_yi": 8833.72, "vol_ratio_20d": 0.95}, "otc": {"open": 317.9, "high": 317.9, "low": 317.9, "close": 317.9, "chg_pts": -7.02, "chg_pct": -2.16, "ret_5d_pct": 11.24, "ma20": 300.9, "above_ma20": true, "ma20_slope_up": true, "turnover_yi": 1972.01, "vol_ratio_20d": 1.23}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -103586, "txf_trust_net_oi": 101523, "txf_dealer_net_oi": -1966, "txf_foreign_oi_chg_1d": 3102, "txf_foreign_oi_avg_20d": -66563.6, "mxf_foreign_net_oi": 4935, "mxf_trust_net_oi": -28, "mxf_dealer_net_oi": -769, "mxf_3insti_net_oi": 4138, "mxf_retail_net_oi": -4138, "mxf_total_oi": 35879, "tmf_foreign_net_oi": 12596, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -40390, "tmf_3insti_net_oi": -27794, "tmf_retail_net_oi": 27794, "tmf_total_oi": 87559, "combined_retail_tmf_equiv_net": 7104, "combined_total_tmf_equiv_oi": 266954, "retail_long_short_ratio_pct": 2.66, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 99.04, "pc_oi_ratio_pct": 57.9, "pc_data_date": "2026-12-04"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-03", "taiex": {"open": 41212.15, "high": 42212.98, "low": 41034.21, "close": 42043.09, "chg_pts": 791.08, "chg_pct": 1.92, "ret_5d_pct": 7.38, "ma20": 39933.78, "above_ma20": true, "ma20_slope_up": true, "turnover_yi": 7834.12, "vol_ratio_20d": 0.84}, "otc": {"open": 324.92, "high": 324.92, "low": 324.92, "close": 324.92, "chg_pts": 14.0, "chg_pct": 4.5, "ret_5d_pct": 12.1, "ma20": 299.76, "above_ma20": true, "ma20_slope_up": true, "turnover_yi": 1855.42, "vol_ratio_20d": 1.18}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -106688, "txf_trust_net_oi": 105536, "txf_dealer_net_oi": -3980, "txf_foreign_oi_chg_1d": 1387, "txf_foreign_oi_avg_20d": -64095.4, "mxf_foreign_net_oi": 7602, "mxf_trust_net_oi": -22, "mxf_dealer_net_oi": -1702, "mxf_3insti_net_oi": 5878, "mxf_retail_net_oi": -5878, "mxf_total_oi": 35190, "tmf_foreign_net_oi": 22419, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -25253, "tmf_3insti_net_oi": -2834, "tmf_retail_net_oi": 2834, "tmf_total_oi": 83158, "combined_retail_tmf_equiv_net": -26556, "combined_total_tmf_equiv_oi": 259108, "retail_long_short_ratio_pct": -10.25, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 120.91, "pc_oi_ratio_pct": 71.83, "pc_data_date": "2026-12-03"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-02", "taiex": {"open": 42262.38, "high": 42655.36, "low": 40884.15, "close": 41252.01, "chg_pts": -288.03, "chg_pct": -0.69, "ret_5d_pct": 8.0, "ma20": 39783.11, "above_ma20": true, "ma20_slope_up": true, "turnover_yi": 10224.53, "vol_ratio_20d": 1.08}, "otc": {"open": 310.92, "high": 310.92, "low": 310.92, "close": 310.92, "chg_pts": -6.54, "chg_pct": -2.06, "ret_5d_pct": 12.66, "ma20": 297.97, "above_ma20": true, "ma20_slope_up": true, "turnover_yi": 2209.59, "vol_ratio_20d": 1.42}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -108075, "txf_trust_net_oi": 104449, "txf_dealer_net_oi": -4141, "txf_foreign_oi_chg_1d": 2509, "txf_foreign_oi_avg_20d": -61053.1, "mxf_foreign_net_oi": 7733, "mxf_trust_net_oi": -28, "mxf_dealer_net_oi": -476, "mxf_3insti_net_oi": 7229, "mxf_retail_net_oi": -7229, "mxf_total_oi": 35581, "tmf_foreign_net_oi": 8630, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -31943, "tmf_3insti_net_oi": -23313, "tmf_retail_net_oi": 23313, "tmf_total_oi": 75296, "combined_retail_tmf_equiv_net": -12832, "combined_total_tmf_equiv_oi": 253201, "retail_long_short_ratio_pct": -5.07, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 97.32, "pc_oi_ratio_pct": 57.11, "pc_data_date": "2026-12-02"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-12-01", "taiex": {"open": 41118.57, "high": 42291.2, "low": 41118.57, "close": 41540.04, "chg_pts": 420.49, "chg_pct": 1.02, "ret_5d_pct": 3.53, "ma20": 39670.12, "above_ma20": true, "ma20_slope_up": true, "turnover_yi": 10428.33, "vol_ratio_20d": 1.11}, "otc": {"open": 317.46, "high": 317.46, "low": 317.46, "close": 317.46, "chg_pts": 14.37, "chg_pct": 4.74, "ret_5d_pct": 8.26, "ma20": 296.97, "above_ma20": true, "ma20_slope_up": false, "turnover_yi": 1868.5, "vol_ratio_20d": 1.24}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -110584, "txf_trust_net_oi": 106311, "txf_dealer_net_oi": -3889, "txf_foreign_oi_chg_1d": -601, "txf_foreign_oi_avg_20d": -57436.0, "mxf_foreign_net_oi": 6151, "mxf_trust_net_oi": -25, "mxf_dealer_net_oi": -1471, "mxf_3insti_net_oi": 4655, "mxf_retail_net_oi": -4655, "mxf_total_oi": 33952, "tmf_foreign_net_oi": 10518, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -30401, "tmf_3insti_net_oi": -19883, "tmf_retail_net_oi": 19883, "tmf_total_oi": 74514, "combined_retail_tmf_equiv_net": -3392, "combined_total_tmf_equiv_oi": 244274, "retail_long_short_ratio_pct": -1.39, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 115.84, "pc_oi_ratio_pct": 72.42, "pc_data_date": "2026-12-01"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-11-30", "taiex": {"open": 39904.07, "high": 41208.27, "low": 39904.07, "close": 41119.55, "chg_pts": 1811.47, "chg_pct": 4.61, "ret_5d_pct": 11.7, "ma20": 39514.29, "above_ma20": true, "ma20_slope_up": true, "turnover_yi": 10444.33, "vol_ratio_20d": 1.12}, "otc": {"open": 303.09, "high": 303.09, "low": 303.09, "close": 303.09, "chg_pts": 17.32, "chg_pct": 6.06, "ret_5d_pct": 11.88, "ma20": 295.26, "above_ma20": true, "ma20_slope_up": false, "turnover_yi": 1708.37, "vol_ratio_20d": 1.16}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -109983, "txf_trust_net_oi": 106160, "txf_dealer_net_oi": -3947, "txf_foreign_oi_chg_1d": -2480, "txf_foreign_oi_avg_20d": -53007.0, "mxf_foreign_net_oi": 6742, "mxf_trust_net_oi": -29, "mxf_dealer_net_oi": -1213, "mxf_3insti_net_oi": 5500, "mxf_retail_net_oi": -5500, "mxf_total_oi": 34861, "tmf_foreign_net_oi": 13155, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -30963, "tmf_3insti_net_oi": -17808, "tmf_retail_net_oi": 17808, "tmf_total_oi": 72589, "combined_retail_tmf_equiv_net": -9692, "combined_total_tmf_equiv_oi": 246894, "retail_long_short_ratio_pct": -3.93, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 97.56, "pc_oi_ratio_pct": 60.44, "pc_data_date": "2026-11-30"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}, {"trade_date": "2026-11-27", "taiex": {"open": 39168.57, "high": 39495.41, "low": 38890.53, "close": 39308.08, "chg_pts": 156.27, "chg_pct": 0.4, "ret_5d_pct": 9.09, "ma20": 39368.36, "above_ma20": false, "ma20_slope_up": false, "turnover_yi": 6946.61, "vol_ratio_20d": 0.75}, "otc": {"open": 285.77, "high": 285.77, "low": 285.77, "close": 285.77, "chg_pts": -4.07, "chg_pct": -1.4, "ret_5d_pct": 8.53, "ma20": 294.55, "above_ma20": false, "ma20_slope_up": false, "turnover_yi": 1216.04, "vol_ratio_20d": 0.84}, "breadth": {"twse_up": 0, "twse_limit_up": 0, "twse_down": 0, "twse_limit_down": 0, "twse_flat": 0, "adv_dec_ratio": 0.0, "up_share_pct": 0.0}, "spot_insti": {"twse_foreign_yi": 0.0, "twse_trust_yi": 0.0, "twse_dealer_self_yi": 0.0, "twse_dealer_hedge_yi": 0.0, "twse_total_yi": 0.0, "tpex_foreign_yi": 0.0, "tpex_trust_yi": 0.0, "tpex_dealer_self_yi": 0.0, "tpex_dealer_hedge_yi": 0.0, "tpex_total_yi": 0.0, "total_foreign_yi": 0.0, "total_trust_yi": 0.0, "total_dealer_self_yi": 0.0, "total_dealer_hedge_yi": 0.0, "total_insti_yi": 0.0, "total_foreign_5d_yi": 0.0, "total_trust_5d_yi": 0.0, "total_dealer_self_5d_yi": 0.0, "total_dealer_hedge_5d_yi": 0.0, "total_insti_5d_yi": 0.0, "foreign_streak": 0, "trust_streak": 0, "dealer_self_streak": 0, "dealer_hedge_streak": 0}, "derivatives": {"txf_foreign_net_oi": -107503, "txf_trust_net_oi": 104355, "txf_dealer_net_oi": -3566, "txf_foreign_oi_chg_1d": -1228, "txf_foreign_oi_avg_20d": -47827.4, "mxf_foreign_net_oi": 3699, "mxf_trust_net_oi": -40, "mxf_dealer_net_oi": 52, "mxf_3insti_net_oi": 3711, "mxf_retail_net_oi": -3711, "mxf_total_oi": 33852, "tmf_foreign_net_oi": -2419, "tmf_trust_net_oi": 0, "tmf_dealer_net_oi": -36209, "tmf_3insti_net_oi": -38628, "tmf_retail_net_oi": 38628, "tmf_total_oi": 70938, "combined_retail_tmf_equiv_net": 20073, "combined_total_tmf_equiv_oi": 240198, "retail_long_short_ratio_pct": 8.36, "is_settlement_day": false, "settlement_note": "", "pc_volume_ratio_pct": 82.07, "pc_oi_ratio_pct": 46.67, "pc_data_date": "2026-11-27"}, "margin": {"data_date": "", "is_same_day": false, "twse_margin_bal_yi": 0.0, "twse_margin_chg_1d_yi": 0.0, "twse_margin_chg_5d_yi": 0.0, "twse_short_bal_lots": 0, "twse_short_chg_1d_lots": 0}}], "settlement_note": "", "data_source": "market_summary", "warnings": ["TAIFEX TXF 三大法人 OI 失敗: POST 失敗 (https://www.taifex.com.tw/cht/3/futContractsDateDown): 403 Client Error: Forbidden for url: https://www.taifex.com.tw/cht/3/futContractsDateDown", "TAIFEX MXF 三大法人 OI 失敗: POST 失敗 (https://www.taifex.com.tw/cht/3/futContractsDateDown): 403 Client Error: Forbidden for url: https://www.taifex.com.tw/cht/3/futContractsDateDown", "TAIFEX TMF 三大法人 OI 失敗: POST 失敗 (https://www.taifex.com.tw/cht/3/futContractsDateDown): 403 Client Error: Forbidden for url: https://www.taifex.com.tw/cht/3/futContractsDateDown", "TAIFEX MTX 全市場 OI 失敗: POST 失敗 (https://www.taifex.com.tw/cht/3/futDataDown): 403 Client Error: Forbidden for url: https://www.taifex.com.tw/cht/3/futDataDown", "TAIFEX TMF 全市場 OI 失敗: POST 失敗 (https://www.taifex.com.tw/cht/3/futDataDown): 403 Client Error: Forbidden for url: https://www.taifex.com.tw/cht/3/futDataDown", "TAIFEX P/C Ratio 失敗: POST 失敗 (https://www.taifex.com.tw/cht/3/pcRatioDown): 403 Client Error: Forbidden for url: https://www.taifex.com.tw/cht/3/pcRatioDown"], "sector_rotation": [{"key": "記憶體 / 記憶體模組通路", "label": "記憶體 / 記憶體模組通路", "group": "記憶體", "subgroup": "記憶體模組通路", "count": 4, "avg_accum_score": 77.5, "accum_pos_count": 3, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 1, "top_stocks": [{"stock_id": "2451", "stock_name": "創見", "accum_score": 100, "accum_grade": "S", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 2.06}, {"stock_id": "3260", "stock_name": "威剛", "accum_score": 99, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": 0.0}, {"stock_id": "8271", "stock_name": "宇瞻", "accum_score": 69, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": 0.0}]}, {"key": "機器人 / 控制大腦工業電腦", "label": "機器人 / 控制大腦工業電腦", "group": "機器人", "subgroup": "控制大腦工業電腦", "count": 2, "avg_accum_score": 76.0, "accum_pos_count": 2, "buy_ready_count": 0, "yellow_flag_count": 1, "red_flag_count": 0, "top_stocks": [{"stock_id": "2395", "stock_name": "研華", "accum_score": 80, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": -0.74}, {"stock_id": "6414", "stock_name": "樺漢", "accum_score": 72, "accum_grade": "A", "action_code": "WAIT_PULLBACK", "action_label": "🟨 勿追開高", "chg_pct_1d": -1.62}]}, {"key": "鏡頭 雷達 感測器 / 感測IC與軍工雷達射頻", "label": "鏡頭 雷達 感測器 / 感測IC與軍工雷達射頻", "group": "鏡頭 雷達 感測器", "subgroup": "感測IC與軍工雷達射頻", "count": 3, "avg_accum_score": 75.0, "accum_pos_count": 2, "buy_ready_count": 0, "yellow_flag_count": 1, "red_flag_count": 1, "top_stocks": [{"stock_id": "3227", "stock_name": "原相", "accum_score": 96, "accum_grade": "S", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": -0.97}, {"stock_id": "3105", "stock_name": "穩懋", "accum_score": 74, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 3.67}, {"stock_id": "5222", "stock_name": "全訊", "accum_score": 55, "accum_grade": "B", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": 0.66}]}, {"key": "設備 / 機台代工與載具", "label": "設備 / 機台代工與載具", "group": "設備", "subgroup": "機台代工與載具", "count": 2, "avg_accum_score": 72.5, "accum_pos_count": 1, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 1, "top_stocks": [{"stock_id": "3413", "stock_name": "京鼎", "accum_score": 86, "accum_grade": "S", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": -0.41}, {"stock_id": "3680", "stock_name": "家登", "accum_score": 59, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 4.97}]}, {"key": "機器人 / 馬達驅動與動力系統族群", "label": "機器人 / 馬達驅動與動力系統族群", "group": "機器人", "subgroup": "馬達驅動與動力系統族群", "count": 3, "avg_accum_score": 70.0, "accum_pos_count": 2, "buy_ready_count": 0, "yellow_flag_count": 1, "red_flag_count": 0, "top_stocks": [{"stock_id": "1504", "stock_name": "東元", "accum_score": 86, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": 0.84}, {"stock_id": "4576", "stock_name": "大銀微系統", "accum_score": 80, "accum_grade": "S", "action_code": "WAIT_PULLBACK", "action_label": "🟨 勿追開高", "chg_pct_1d": 1.57}, {"stock_id": "2308", "stock_name": "台達電", "accum_score": 44, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 4.55}]}, {"key": "記憶體 / 記憶體IC設計", "label": "記憶體 / 記憶體IC設計", "group": "記憶體", "subgroup": "記憶體IC設計", "count": 3, "avg_accum_score": 67.0, "accum_pos_count": 2, "buy_ready_count": 0, "yellow_flag_count": 2, "red_flag_count": 0, "top_stocks": [{"stock_id": "8299", "stock_name": "群聯", "accum_score": 81, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": 3.21}, {"stock_id": "3006", "stock_name": "晶豪科", "accum_score": 71, "accum_grade": "A", "action_code": "WAIT_PULLBACK", "action_label": "🟨 勿追開高", "chg_pct_1d": -0.53}, {"stock_id": "6531", "stock_name": "愛普*", "accum_score": 49, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 0.12}]}, {"key": "鏡頭 雷達 感測器 / 車用與機器人光學鏡頭", "label": "鏡頭 雷達 感測器 / 車用與機器人光學鏡頭", "group": "鏡頭 雷達 感測器", "subgroup": "車用與機器人光學鏡頭", "count": 1, "avg_accum_score": 67.0, "accum_pos_count": 1, "buy_ready_count": 0, "yellow_flag_count": 1, "red_flag_count": 0, "top_stocks": [{"stock_id": "3019", "stock_name": "亞光", "accum_score": 67, "accum_grade": "A", "action_code": "WAIT_PULLBACK", "action_label": "🟨 勿追開高", "chg_pct_1d": 0.81}]}, {"key": "鏡頭 雷達 感測器 / 毫米波雷達與車電感測", "label": "鏡頭 雷達 感測器 / 毫米波雷達與車電感測", "group": "鏡頭 雷達 感測器", "subgroup": "毫米波雷達與車電感測", "count": 3, "avg_accum_score": 64.7, "accum_pos_count": 1, "buy_ready_count": 0, "yellow_flag_count": 1, "red_flag_count": 1, "top_stocks": [{"stock_id": "6285", "stock_name": "啟碁", "accum_score": 98, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": -1.24}, {"stock_id": "2231", "stock_name": "為升", "accum_score": 62, "accum_grade": "B", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": -0.25}, {"stock_id": "3552", "stock_name": "同致", "accum_score": 34, "accum_grade": "C", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": -2.13}]}, {"key": "記憶體", "label": "記憶體", "group": "記憶體", "subgroup": "", "count": 12, "avg_accum_score": 61.6, "accum_pos_count": 6, "buy_ready_count": 0, "yellow_flag_count": 4, "red_flag_count": 2, "top_stocks": [{"stock_id": "2451", "stock_name": "創見", "accum_score": 100, "accum_grade": "S", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 2.06}, {"stock_id": "3260", "stock_name": "威剛", "accum_score": 99, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": 0.0}, {"stock_id": "8299", "stock_name": "群聯", "accum_score": 81, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": 3.21}]}, {"key": "被套元件 / 面板", "label": "被套元件 / 面板", "group": "被套元件", "subgroup": "面板", "count": 3, "avg_accum_score": 59.7, "accum_pos_count": 2, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 0, "top_stocks": [{"stock_id": "6116", "stock_name": "彩晶", "accum_score": 76, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": -0.46}, {"stock_id": "3481", "stock_name": "群創", "accum_score": 66, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": -0.98}, {"stock_id": "2409", "stock_name": "友達", "accum_score": 37, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": -1.4}]}, {"key": "重電 電纜", "label": "重電 電纜", "group": "重電 電纜", "subgroup": "", "count": 1, "avg_accum_score": 58.0, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 0, "top_stocks": [{"stock_id": "1609", "stock_name": "大亞", "accum_score": 58, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 0.18}]}, {"key": "重電 電纜 / 電線電纜與儲能", "label": "重電 電纜 / 電線電纜與儲能", "group": "重電 電纜", "subgroup": "電線電纜與儲能", "count": 1, "avg_accum_score": 58.0, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 0, "top_stocks": [{"stock_id": "1609", "stock_name": "大亞", "accum_score": 58, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 0.18}]}, {"key": "散熱 BBU / 散熱", "label": "散熱 BBU / 散熱", "group": "散熱 BBU", "subgroup": "散熱", "count": 4, "avg_accum_score": 57.2, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 0, "top_stocks": [{"stock_id": "3653", "stock_name": "健策", "accum_score": 62, "accum_grade": "B", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 9.93}, {"stock_id": "3483", "stock_name": "力致", "accum_score": 61, "accum_grade": "B", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": -0.6}, {"stock_id": "3324", "stock_name": "雙鴻", "accum_score": 57, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 4.74}]}, {"key": "鏡頭 雷達 感測器", "label": "鏡頭 雷達 感測器", "group": "鏡頭 雷達 感測器", "subgroup": "", "count": 15, "avg_accum_score": 54.7, "accum_pos_count": 5, "buy_ready_count": 0, "yellow_flag_count": 8, "red_flag_count": 3, "top_stocks": [{"stock_id": "6285", "stock_name": "啟碁", "accum_score": 98, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": -1.24}, {"stock_id": "3227", "stock_name": "原相", "accum_score": 96, "accum_grade": "S", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": -0.97}, {"stock_id": "3105", "stock_name": "穩懋", "accum_score": 74, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 3.67}]}, {"key": "機器人", "label": "機器人", "group": "機器人", "subgroup": "", "count": 17, "avg_accum_score": 54.1, "accum_pos_count": 8, "buy_ready_count": 0, "yellow_flag_count": 4, "red_flag_count": 7, "top_stocks": [{"stock_id": "4540", "stock_name": "全球傳動", "accum_score": 94, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": 3.18}, {"stock_id": "2049", "stock_name": "上銀", "accum_score": 91, "accum_grade": "S", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 4.09}, {"stock_id": "1504", "stock_name": "東元", "accum_score": 86, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": 0.84}]}, {"key": "鏡頭 雷達 感測器 / 利基型車用安防鏡頭", "label": "鏡頭 雷達 感測器 / 利基型車用安防鏡頭", "group": "鏡頭 雷達 感測器", "subgroup": "利基型車用安防鏡頭", "count": 2, "avg_accum_score": 52.0, "accum_pos_count": 1, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 0, "top_stocks": [{"stock_id": "4976", "stock_name": "佳凌", "accum_score": 65, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 2.03}, {"stock_id": "3362", "stock_name": "先進光", "accum_score": 39, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 2.11}]}, {"key": "散熱 BBU", "label": "散熱 BBU", "group": "散熱 BBU", "subgroup": "", "count": 13, "avg_accum_score": 51.8, "accum_pos_count": 2, "buy_ready_count": 0, "yellow_flag_count": 1, "red_flag_count": 1, "top_stocks": [{"stock_id": "1504", "stock_name": "東元", "accum_score": 86, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": 0.84}, {"stock_id": "6121", "stock_name": "新普", "accum_score": 65, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 0.0}, {"stock_id": "3653", "stock_name": "健策", "accum_score": 62, "accum_grade": "B", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 9.93}]}, {"key": "機器人 / 機器人的骨骼與導軌", "label": "機器人 / 機器人的骨骼與導軌", "group": "機器人", "subgroup": "機器人的骨骼與導軌", "count": 3, "avg_accum_score": 50.7, "accum_pos_count": 1, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 2, "top_stocks": [{"stock_id": "4540", "stock_name": "全球傳動", "accum_score": 94, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": 3.18}, {"stock_id": "1590", "stock_name": "亞德客-KY", "accum_score": 30, "accum_grade": "C", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 2.49}, {"stock_id": "1597", "stock_name": "直得", "accum_score": 28, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 1.64}]}, {"key": "散熱 BBU / BBU", "label": "散熱 BBU / BBU", "group": "散熱 BBU", "subgroup": "BBU", "count": 6, "avg_accum_score": 50.5, "accum_pos_count": 2, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 1, "top_stocks": [{"stock_id": "1504", "stock_name": "東元", "accum_score": 86, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": 0.84}, {"stock_id": "6121", "stock_name": "新普", "accum_score": 65, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 0.0}, {"stock_id": "6781", "stock_name": "AES-KY", "accum_score": 59, "accum_grade": "B", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": 0.76}]}, {"key": "散熱 BBU / 機殼", "label": "散熱 BBU / 機殼", "group": "散熱 BBU", "subgroup": "機殼", "count": 1, "avg_accum_score": 50.0, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 0, "top_stocks": [{"stock_id": "8210", "stock_name": "勤誠", "accum_score": 50, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 1.9}]}, {"key": "光通 / 光通封測", "label": "光通 / 光通封測", "group": "光通", "subgroup": "光通封測", "count": 2, "avg_accum_score": 49.0, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 0, "top_stocks": [{"stock_id": "2345", "stock_name": "智邦", "accum_score": 52, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 6.35}, {"stock_id": "3711", "stock_name": "日月光投控", "accum_score": 46, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 2.32}]}, {"key": "設備 / COWOS測試", "label": "設備 / COWOS測試", "group": "設備", "subgroup": "COWOS測試", "count": 1, "avg_accum_score": 49.0, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 0, "top_stocks": [{"stock_id": "2360", "stock_name": "致茂", "accum_score": 49, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 2.76}]}, {"key": "機器人 / 構線束與整機整合", "label": "機器人 / 構線束與整機整合", "group": "機器人", "subgroup": "構線束與整機整合", "count": 4, "avg_accum_score": 47.5, "accum_pos_count": 1, "buy_ready_count": 0, "yellow_flag_count": 2, "red_flag_count": 1, "top_stocks": [{"stock_id": "3023", "stock_name": "信邦", "accum_score": 85, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": -1.75}, {"stock_id": "2354", "stock_name": "鴻準", "accum_score": 45, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 0.32}, {"stock_id": "6188", "stock_name": "廣明", "accum_score": 33, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 1.36}]}, {"key": "被套元件", "label": "被套元件", "group": "被套元件", "subgroup": "", "count": 11, "avg_accum_score": 47.1, "accum_pos_count": 4, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 3, "top_stocks": [{"stock_id": "3357", "stock_name": "臺慶科", "accum_score": 85, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 0.66}, {"stock_id": "6116", "stock_name": "彩晶", "accum_score": 76, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": -0.46}, {"stock_id": "6207", "stock_name": "雷科", "accum_score": 71, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 0.44}]}, {"key": "PCB / 樹酯", "label": "PCB / 樹酯", "group": "PCB", "subgroup": "樹酯", "count": 4, "avg_accum_score": 46.8, "accum_pos_count": 1, "buy_ready_count": 0, "yellow_flag_count": 2, "red_flag_count": 1, "top_stocks": [{"stock_id": "1309", "stock_name": "台達化", "accum_score": 68, "accum_grade": "A", "action_code": "WAIT_PULLBACK", "action_label": "🟨 勿追開高", "chg_pct_1d": -0.2}, {"stock_id": "1727", "stock_name": "中華化", "accum_score": 47, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": -0.92}, {"stock_id": "1717", "stock_name": "長興", "accum_score": 46, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 1.3}]}, {"key": "記憶體 / 記憶體製造", "label": "記憶體 / 記憶體製造", "group": "記憶體", "subgroup": "記憶體製造", "count": 5, "avg_accum_score": 45.6, "accum_pos_count": 1, "buy_ready_count": 0, "yellow_flag_count": 2, "red_flag_count": 1, "top_stocks": [{"stock_id": "3105", "stock_name": "穩懋", "accum_score": 74, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 3.67}, {"stock_id": "2408", "stock_name": "南亞科", "accum_score": 44, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": -2.35}, {"stock_id": "6770", "stock_name": "力積電", "accum_score": 44, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": -1.27}]}, {"key": "封測 電供 / 電供", "label": "封測 電供 / 電供", "group": "封測 電供", "subgroup": "電供", "count": 2, "avg_accum_score": 45.5, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 1, "red_flag_count": 0, "top_stocks": [{"stock_id": "2301", "stock_name": "光寶科", "accum_score": 47, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 6.97}, {"stock_id": "2308", "stock_name": "台達電", "accum_score": 44, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 4.55}]}, {"key": "散熱 BBU / 觀察重點", "label": "散熱 BBU / 觀察重點", "group": "散熱 BBU", "subgroup": "觀察重點", "count": 2, "avg_accum_score": 45.5, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 1, "red_flag_count": 0, "top_stocks": [{"stock_id": "3055", "stock_name": "蔚華科", "accum_score": 52, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": -2.67}, {"stock_id": "1773", "stock_name": "勝一", "accum_score": 39, "accum_grade": "C", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": 0.0}]}, {"key": "光通 / 光收發模組與光主動元件廠", "label": "光通 / 光收發模組與光主動元件廠", "group": "光通", "subgroup": "光收發模組與光主動元件廠", "count": 4, "avg_accum_score": 43.5, "accum_pos_count": 1, "buy_ready_count": 0, "yellow_flag_count": 1, "red_flag_count": 2, "top_stocks": [{"stock_id": "6530", "stock_name": "創威", "accum_score": 75, "accum_grade": "A", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": -0.96}, {"stock_id": "6442", "stock_name": "光聖", "accum_score": 60, "accum_grade": "B", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 0.45}, {"stock_id": "4908", "stock_name": "前鼎", "accum_score": 32, "accum_grade": "C", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": -3.25}]}, {"key": "軟體", "label": "軟體", "group": "軟體", "subgroup": "", "count": 12, "avg_accum_score": 43.1, "accum_pos_count": 4, "buy_ready_count": 0, "yellow_flag_count": 2, "red_flag_count": 7, "top_stocks": [{"stock_id": "3029", "stock_name": "零壹", "accum_score": 82, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": 0.61}, {"stock_id": "6245", "stock_name": "立端", "accum_score": 73, "accum_grade": "A", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": -3.87}, {"stock_id": "6214", "stock_name": "精誠", "accum_score": 73, "accum_grade": "A", "action_code": "WAIT_PULLBACK", "action_label": "🟨 勿追開高", "chg_pct_1d": 0.21}]}, {"key": "機器人 / 關節傳動與減速機族群", "label": "機器人 / 關節傳動與減速機族群", "group": "機器人", "subgroup": "關節傳動與減速機族群", "count": 5, "avg_accum_score": 43.0, "accum_pos_count": 2, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 4, "top_stocks": [{"stock_id": "2049", "stock_name": "上銀", "accum_score": 91, "accum_grade": "S", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 4.09}, {"stock_id": "4571", "stock_name": "鈞興-KY", "accum_score": 77, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "大盤紅燈擋單", "chg_pct_1d": -0.51}, {"stock_id": "4566", "stock_name": "時碩工業", "accum_score": 34, "accum_grade": "C", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 2.08}]}, {"key": "PCB / PCB伺服器板", "label": "PCB / PCB伺服器板", "group": "PCB", "subgroup": "PCB伺服器板", "count": 4, "avg_accum_score": 42.5, "accum_pos_count": 1, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 3, "top_stocks": [{"stock_id": "2316", "stock_name": "楠梓電", "accum_score": 66, "accum_grade": "A", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 9.79}, {"stock_id": "3044", "stock_name": "健鼎", "accum_score": 46, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 1.15}, {"stock_id": "8155", "stock_name": "博智", "accum_score": 32, "accum_grade": "C", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 4.97}]}, {"key": "被套元件 / 被動", "label": "被套元件 / 被動", "group": "被套元件", "subgroup": "被動", "count": 8, "avg_accum_score": 42.4, "accum_pos_count": 2, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 3, "top_stocks": [{"stock_id": "3357", "stock_name": "臺慶科", "accum_score": 85, "accum_grade": "S", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 0.66}, {"stock_id": "6207", "stock_name": "雷科", "accum_score": 71, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 0.44}, {"stock_id": "3624", "stock_name": "光頡", "accum_score": 50, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 0.0}]}, {"key": "封測 電供", "label": "封測 電供", "group": "封測 電供", "subgroup": "", "count": 12, "avg_accum_score": 42.2, "accum_pos_count": 2, "buy_ready_count": 0, "yellow_flag_count": 2, "red_flag_count": 5, "top_stocks": [{"stock_id": "8110", "stock_name": "華東", "accum_score": 74, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 0.0}, {"stock_id": "8131", "stock_name": "福懋科", "accum_score": 67, "accum_grade": "A", "action_code": "WAIT_PULLBACK", "action_label": "🟨 勿追開高", "chg_pct_1d": -0.22}, {"stock_id": "6239", "stock_name": "力成", "accum_score": 63, "accum_grade": "B", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 1.34}]}, {"key": "封測 電供 / 封測", "label": "封測 電供 / 封測", "group": "封測 電供", "subgroup": "封測", "count": 10, "avg_accum_score": 41.6, "accum_pos_count": 2, "buy_ready_count": 0, "yellow_flag_count": 1, "red_flag_count": 5, "top_stocks": [{"stock_id": "8110", "stock_name": "華東", "accum_score": 74, "accum_grade": "A", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 0.0}, {"stock_id": "8131", "stock_name": "福懋科", "accum_score": 67, "accum_grade": "A", "action_code": "WAIT_PULLBACK", "action_label": "🟨 勿追開高", "chg_pct_1d": -0.22}, {"stock_id": "6239", "stock_name": "力成", "accum_score": 63, "accum_grade": "B", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 1.34}]}, {"key": "鏡頭 雷達 感測器 / 高階光學鏡頭龍頭", "label": "鏡頭 雷達 感測器 / 高階光學鏡頭龍頭", "group": "鏡頭 雷達 感測器", "subgroup": "高階光學鏡頭龍頭", "count": 3, "avg_accum_score": 39.0, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 3, "red_flag_count": 0, "top_stocks": [{"stock_id": "3504", "stock_name": "揚明光", "accum_score": 47, "accum_grade": "B", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": 0.83}, {"stock_id": "3008", "stock_name": "大立光", "accum_score": 37, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 0.65}, {"stock_id": "3406", "stock_name": "玉晶光", "accum_score": 33, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": -0.76}]}, {"key": "鏡頭 雷達 感測器 / CIS關鍵製程與封測", "label": "鏡頭 雷達 感測器 / CIS關鍵製程與封測", "group": "鏡頭 雷達 感測器", "subgroup": "CIS關鍵製程與封測", "count": 3, "avg_accum_score": 37.7, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 2, "red_flag_count": 1, "top_stocks": [{"stock_id": "6789", "stock_name": "采鈺", "accum_score": 54, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 1.04}, {"stock_id": "6271", "stock_name": "同欣電", "accum_score": 47, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": -1.22}, {"stock_id": "3374", "stock_name": "精材", "accum_score": 12, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 3.54}]}, {"key": "設備", "label": "設備", "group": "設備", "subgroup": "", "count": 10, "avg_accum_score": 36.7, "accum_pos_count": 1, "buy_ready_count": 0, "yellow_flag_count": 1, "red_flag_count": 7, "top_stocks": [{"stock_id": "3413", "stock_name": "京鼎", "accum_score": 86, "accum_grade": "S", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": -0.41}, {"stock_id": "3680", "stock_name": "家登", "accum_score": 59, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 4.97}, {"stock_id": "6640", "stock_name": "均華", "accum_score": 58, "accum_grade": "B", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": 1.69}]}, {"key": "晶圓", "label": "晶圓", "group": "晶圓", "subgroup": "", "count": 3, "avg_accum_score": 36.7, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 1, "top_stocks": [{"stock_id": "6182", "stock_name": "合晶", "accum_score": 50, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 0.54}, {"stock_id": "6488", "stock_name": "環球晶", "accum_score": 38, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 1.55}, {"stock_id": "3016", "stock_name": "嘉晶", "accum_score": 22, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": -0.27}]}, {"key": "設備 / 倉儲", "label": "設備 / 倉儲", "group": "設備", "subgroup": "倉儲", "count": 1, "avg_accum_score": 36.0, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 1, "red_flag_count": 0, "top_stocks": [{"stock_id": "6438", "stock_name": "迅得", "accum_score": 36, "accum_grade": "C", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": 1.22}]}, {"key": "設備 / 點膠貼合", "label": "設備 / 點膠貼合", "group": "設備", "subgroup": "點膠貼合", "count": 2, "avg_accum_score": 35.5, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 2, "top_stocks": [{"stock_id": "6640", "stock_name": "均華", "accum_score": 58, "accum_grade": "B", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": 1.69}, {"stock_id": "6187", "stock_name": "萬潤", "accum_score": 13, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": -0.49}]}, {"key": "光通", "label": "光通", "group": "光通", "subgroup": "", "count": 14, "avg_accum_score": 34.9, "accum_pos_count": 2, "buy_ready_count": 0, "yellow_flag_count": 2, "red_flag_count": 9, "top_stocks": [{"stock_id": "4977", "stock_name": "眾達-KY", "accum_score": 79, "accum_grade": "A", "action_code": "WAIT_PULLBACK", "action_label": "🟨 勿追開高", "chg_pct_1d": -0.78}, {"stock_id": "6530", "stock_name": "創威", "accum_score": 75, "accum_grade": "A", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": -0.96}, {"stock_id": "6442", "stock_name": "光聖", "accum_score": 60, "accum_grade": "B", "action_code": "WATCH_ACCUM", "action_label": "蓄勢觀察", "chg_pct_1d": 0.45}]}, {"key": "PCB / 銅箔基板", "label": "PCB / 銅箔基板", "group": "PCB", "subgroup": "銅箔基板", "count": 3, "avg_accum_score": 32.3, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 2, "top_stocks": [{"stock_id": "6213", "stock_name": "聯茂", "accum_score": 42, "accum_grade": "C", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 3.95}, {"stock_id": "2383", "stock_name": "台光電", "accum_score": 34, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 5.18}, {"stock_id": "6274", "stock_name": "台燿", "accum_score": 21, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 2.16}]}, {"key": "PCB", "label": "PCB", "group": "PCB", "subgroup": "", "count": 22, "avg_accum_score": 31.5, "accum_pos_count": 2, "buy_ready_count": 0, "yellow_flag_count": 2, "red_flag_count": 14, "top_stocks": [{"stock_id": "1309", "stock_name": "台達化", "accum_score": 68, "accum_grade": "A", "action_code": "WAIT_PULLBACK", "action_label": "🟨 勿追開高", "chg_pct_1d": -0.2}, {"stock_id": "2316", "stock_name": "楠梓電", "accum_score": 66, "accum_grade": "A", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 9.79}, {"stock_id": "1727", "stock_name": "中華化", "accum_score": 47, "accum_grade": "B", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": -0.92}]}, {"key": "光通 / 矽光子CPO聯盟核心代表股", "label": "光通 / 矽光子CPO聯盟核心代表股", "group": "光通", "subgroup": "矽光子CPO聯盟核心代表股", "count": 5, "avg_accum_score": 29.2, "accum_pos_count": 1, "buy_ready_count": 0, "yellow_flag_count": 1, "red_flag_count": 4, "top_stocks": [{"stock_id": "4977", "stock_name": "眾達-KY", "accum_score": 79, "accum_grade": "A", "action_code": "WAIT_PULLBACK", "action_label": "🟨 勿追開高", "chg_pct_1d": -0.78}, {"stock_id": "3450", "stock_name": "聯鈞", "accum_score": 23, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 0.0}, {"stock_id": "6451", "stock_name": "訊芯-KY", "accum_score": 20, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": -1.62}]}, {"key": "PCB / 銅箔", "label": "PCB / 銅箔", "group": "PCB", "subgroup": "銅箔", "count": 3, "avg_accum_score": 26.3, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 2, "top_stocks": [{"stock_id": "4989", "stock_name": "榮科", "accum_score": 43, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 0.29}, {"stock_id": "8039", "stock_name": "台虹", "accum_score": 24, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 3.43}, {"stock_id": "8358", "stock_name": "金居", "accum_score": 12, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 2.97}]}, {"key": "PCB / 載板組", "label": "PCB / 載板組", "group": "PCB", "subgroup": "載板組", "count": 4, "avg_accum_score": 25.2, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 3, "top_stocks": [{"stock_id": "4991", "stock_name": "環宇-KY", "accum_score": 34, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 0.48}, {"stock_id": "8046", "stock_name": "南電", "accum_score": 29, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 3.26}, {"stock_id": "3037", "stock_name": "欣興", "accum_score": 21, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 5.45}]}, {"key": "設備 / 烘烤壓模熱處理", "label": "設備 / 烘烤壓模熱處理", "group": "設備", "subgroup": "烘烤壓模熱處理", "count": 2, "avg_accum_score": 24.0, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 2, "top_stocks": [{"stock_id": "6664", "stock_name": "群翊", "accum_score": 28, "accum_grade": "D", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": 0.21}, {"stock_id": "2467", "stock_name": "志聖", "accum_score": 20, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 0.2}]}, {"key": "光通 / 光纖被動元件與連接器廠", "label": "光通 / 光纖被動元件與連接器廠", "group": "光通", "subgroup": "光纖被動元件與連接器廠", "count": 3, "avg_accum_score": 23.7, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 3, "top_stocks": [{"stock_id": "6426", "stock_name": "統新", "accum_score": 27, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 3.33}, {"stock_id": "3025", "stock_name": "星通", "accum_score": 26, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": -0.18}, {"stock_id": "3163", "stock_name": "波若威", "accum_score": 18, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 0.0}]}, {"key": "PCB / 玻璃布", "label": "PCB / 玻璃布", "group": "PCB", "subgroup": "玻璃布", "count": 4, "avg_accum_score": 15.0, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 3, "top_stocks": [{"stock_id": "5340", "stock_name": "建榮", "accum_score": 33, "accum_grade": "C", "action_code": "HOLD_NEUTRAL", "action_label": "", "chg_pct_1d": 1.16}, {"stock_id": "5475", "stock_name": "德宏", "accum_score": 13, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 1.9}, {"stock_id": "1815", "stock_name": "富喬", "accum_score": 7, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": -1.92}]}, {"key": "設備 / 清洗蝕刻", "label": "設備 / 清洗蝕刻", "group": "設備", "subgroup": "清洗蝕刻", "count": 2, "avg_accum_score": 9.0, "accum_pos_count": 0, "buy_ready_count": 0, "yellow_flag_count": 0, "red_flag_count": 2, "top_stocks": [{"stock_id": "3131", "stock_name": "弘塑", "accum_score": 11, "accum_grade": "D", "action_code": "LOW_LIQ", "action_label": "", "chg_pct_1d": 1.38}, {"stock_id": "3583", "stock_name": "辛耘", "accum_score": 7, "accum_grade": "D", "action_code": "EXIT_AVOID", "action_label": "🟥 避開/逃頂", "chg_pct_1d": 1.48}]}]};
+const BOARD_DATE = "2026-12-24";
+const V2_LINK_HREF = "index.html";
+
+function isFiniteNum(v) {
+  if (v === null || v === undefined || v === '' || typeof v === 'boolean') return false;
+  const n = Number(v);
+  return Number.isFinite(n);
+}
+
+function numOrNull(v) {
+  return isFiniteNum(v) ? Number(v) : null;
+}
+
+function pickVal(obj, keys, fallback) {
+  if (!obj || typeof obj !== 'object') return fallback;
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (obj[k] !== undefined && obj[k] !== null) return obj[k];
+  }
+  return fallback;
+}
+
+function escHtml(val) {
+  return String(val === undefined || val === null ? '' : val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function fmtNum(v, dec=1, suf='', locale=false) {
+  const n = numOrNull(v);
+  if (n === null) return '-';
+  if (dec === 0) {
+    const r = Math.round(n);
+    return (locale ? r.toLocaleString('en-US') : String(r)) + suf;
+  }
+  const s = locale
+    ? n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })
+    : n.toFixed(dec);
+  return s + suf;
+}
+
+function fmtSigned(v, dec=1, suf='', locale=false) {
+  const n = numOrNull(v);
+  if (n === null) return '-';
+  const sign = n > 0 ? '+' : '';
+  if (dec === 0) {
+    const r = Math.round(n);
+    return sign + (locale ? r.toLocaleString('en-US') : String(r)) + suf;
+  }
+  const s = locale
+    ? n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })
+    : n.toFixed(dec);
+  return sign + s + suf;
+}
+
+function clsSigned(v) {
+  const n = numOrNull(v);
+  if (n === null || n === 0) return 'flat';
+  return n > 0 ? 'up' : 'down';
+}
+
+function fmtStreak(v) {
+  const n = numOrNull(v);
+  if (n === null || n === 0) return '<span class="flat">持平</span>';
+  const r = Math.round(n);
+  if (r > 0) return `<span class="up">連${r}買</span>`;
+  return `<span class="down">連${Math.abs(r)}賣</span>`;
+}
+
+function shortMd(isoDate) {
+  if (!isoDate || typeof isoDate !== 'string') return '';
+  const clean = isoDate.trim();
+  if (clean.length >= 10 && clean[4] === '-') return clean.slice(5).replace('-', '/');
+  return clean;
+}
+
+function normalizeMacro(raw, boardDate) {
+  const m = (raw && typeof raw === 'object') ? raw : {};
+  const taiex = m.taiex || {};
+  const otc = m.otc || {};
+  const breadth = m.breadth || {};
+  const spot = m.spot_insti || {};
+  const deriv = m.derivatives || {};
+  const margin = m.margin || {};
+
+  // 向下相容舊版 market_regime 結構
+  const txClose = numOrNull(pickVal(taiex, ['close'], m.taiex_close));
+  const txMa20 = numOrNull(pickVal(taiex, ['ma20'], m.taiex_ma20));
+  const txRet5 = numOrNull(pickVal(taiex, ['ret_5d_pct'], m.taiex_ret_5d));
+  const txAbove = (taiex.above_ma20 !== undefined && taiex.above_ma20 !== null)
+    ? !!taiex.above_ma20
+    : (txClose !== null && txMa20 !== null && txMa20 > 0 ? txClose >= txMa20 : null);
+  const txSlope = (taiex.ma20_slope_up !== undefined && taiex.ma20_slope_up !== null)
+    ? !!taiex.ma20_slope_up
+    : (m.ma20_slope_up !== undefined ? !!m.ma20_slope_up : null);
+
+  const otcClose = numOrNull(otc.close);
+  const otcMa20 = numOrNull(otc.ma20);
+  const otcAbove = (otcClose !== null && otcClose > 0 && otc.above_ma20 !== undefined)
+    ? !!otc.above_ma20
+    : (otcClose !== null && otcMa20 !== null && otcMa20 > 0 ? otcClose >= otcMa20 : null);
+
+  let light = String(pickVal(m, ['light', 'macro_light', 'regime_light'], '') || '').toUpperCase();
+  let lightLabel = String(pickVal(m, ['light_label', 'label'], '') || '');
+  let exposure = numOrNull(pickVal(m, ['suggested_exposure_pct', 'exposure_pct', 'target_exposure_pct'], null));
+  let reasons = Array.isArray(m.light_reasons) ? m.light_reasons.slice() : (Array.isArray(m.reasons) ? m.reasons.slice() : []);
+
+  if (!['GREEN', 'YELLOW', 'RED'].includes(light)) {
+    if (txClose !== null && txClose > 0) {
+      const upShare = numOrNull(breadth.up_share_pct);
+      const retailPct = numOrNull(deriv.retail_long_short_ratio_pct) || 0;
+      const wlBreadth = numOrNull(pickVal(m, ['watchlist_breadth_ma20_pct', 'breadth_ma20_pct'], null));
+      const oOk = otcAbove === null ? !!txAbove : otcAbove;
+      if ((!txAbove && !oOk) || (txRet5 !== null && txRet5 <= -4.5) || (wlBreadth !== null && wlBreadth < 30)) {
+        light = 'RED';
+        if (!lightLabel) lightLabel = '大盤紅燈 - 破線防守停開新倉';
+        if (!reasons.length) reasons.push('指數破月線或短線急挫，暫停開立新多倉');
+      } else if (txAbove && oOk && (upShare === null || upShare === 0 || upShare >= 38) && (txRet5 === null || txRet5 > -4.0) && retailPct < 25) {
+        light = 'GREEN';
+        if (!lightLabel) lightLabel = '大盤綠燈 - 多頭順風可積極布局';
+        if (!reasons.length) reasons.push('加權與櫃買同步站上月線且廣度健康');
+      } else {
+        light = 'YELLOW';
+        if (!lightLabel) lightLabel = '大盤黃燈 - 結構分歧擇優半倉';
+        if (!reasons.length) reasons.push('加權與櫃買結構分歧或散戶期貨偏多擁擠');
+      }
+    } else if (m.risk_on !== undefined) {
+      light = m.risk_on ? 'GREEN' : 'RED';
+      if (!lightLabel) lightLabel = m.risk_on ? '大盤綠燈 - 可開新倉' : '大盤紅燈 - 防守停開新倉';
+    } else {
+      light = 'YELLOW';
+      if (!lightLabel) lightLabel = '大盤盤後資料待同步';
+    }
+  }
+  if (exposure === null) {
+    exposure = light === 'GREEN' ? 100 : (light === 'YELLOW' ? 50 : 0);
+  }
+
+  const marginDate = String(margin.data_date || '');
+  const tDate = String(m.trade_date || boardDate || '');
+  const marginSameDay = margin.is_same_day !== undefined
+    ? !!margin.is_same_day
+    : (!!marginDate && !!tDate && marginDate === tDate);
+
+  return {
+    trade_date: tDate,
+    light,
+    light_cls: light.toLowerCase(),
+    light_icon: `<span class="status-dot ${light === 'GREEN' ? 'green' : (light === 'YELLOW' ? 'yellow' : 'red')}"></span>`,
+    light_label: String(lightLabel || '').replace(/・/g, ' - ').replace(/｜/g, ' | '),
+    exposure_pct: Math.round(exposure),
+    light_reasons: reasons,
+    watchlist_breadth_pct: numOrNull(pickVal(m, ['watchlist_breadth_ma20_pct', 'breadth_ma20_pct'], null)),
+    taiex: {
+      close: (txClose !== null && txClose > 0) ? txClose : null,
+      chg_pts: numOrNull(taiex.chg_pts),
+      chg_pct: numOrNull(taiex.chg_pct),
+      ret_5d_pct: txRet5,
+      ma20: (txMa20 !== null && txMa20 > 0) ? txMa20 : null,
+      above_ma20: txAbove,
+      ma20_slope_up: txSlope,
+      turnover_yi: (numOrNull(taiex.turnover_yi) || 0) > 0 ? numOrNull(taiex.turnover_yi) : null,
+      vol_ratio_20d: (numOrNull(taiex.vol_ratio_20d) || 0) > 0 ? numOrNull(taiex.vol_ratio_20d) : null,
+    },
+    otc: {
+      close: (otcClose !== null && otcClose > 0) ? otcClose : null,
+      chg_pts: numOrNull(otc.chg_pts),
+      chg_pct: numOrNull(otc.chg_pct),
+      ret_5d_pct: numOrNull(otc.ret_5d_pct),
+      ma20: (otcMa20 !== null && otcMa20 > 0) ? otcMa20 : null,
+      above_ma20: otcAbove,
+      ma20_slope_up: otc.ma20_slope_up !== undefined ? !!otc.ma20_slope_up : null,
+      turnover_yi: (numOrNull(otc.turnover_yi) || 0) > 0 ? numOrNull(otc.turnover_yi) : null,
+      vol_ratio_20d: (numOrNull(otc.vol_ratio_20d) || 0) > 0 ? numOrNull(otc.vol_ratio_20d) : null,
+    },
+    breadth: {
+      up: numOrNull(pickVal(breadth, ['twse_up', 'up'], null)),
+      limit_up: numOrNull(pickVal(breadth, ['twse_limit_up', 'limit_up'], null)),
+      down: numOrNull(pickVal(breadth, ['twse_down', 'down'], null)),
+      limit_down: numOrNull(pickVal(breadth, ['twse_limit_down', 'limit_down'], null)),
+      flat: numOrNull(pickVal(breadth, ['twse_flat', 'flat'], null)),
+      adv_dec_ratio: numOrNull(breadth.adv_dec_ratio),
+      up_share_pct: numOrNull(breadth.up_share_pct),
+    },
+    spot: {
+      has_data: Object.keys(spot).length > 0,
+      total_foreign: numOrNull(pickVal(spot, ['total_foreign_yi', 'foreign_yi'], null)),
+      total_trust: numOrNull(pickVal(spot, ['total_trust_yi', 'trust_yi'], null)),
+      total_dealer_self: numOrNull(pickVal(spot, ['total_dealer_self_yi', 'dealer_self_yi'], null)),
+      total_dealer_hedge: numOrNull(pickVal(spot, ['total_dealer_hedge_yi', 'dealer_hedge_yi'], null)),
+      total_insti: numOrNull(pickVal(spot, ['total_insti_yi', 'total_3insti_yi'], null)),
+      twse_foreign: numOrNull(spot.twse_foreign_yi),
+      twse_trust: numOrNull(spot.twse_trust_yi),
+      twse_dealer_self: numOrNull(spot.twse_dealer_self_yi),
+      twse_dealer_hedge: numOrNull(spot.twse_dealer_hedge_yi),
+      twse_total: numOrNull(spot.twse_total_yi),
+      tpex_foreign: numOrNull(spot.tpex_foreign_yi),
+      tpex_trust: numOrNull(spot.tpex_trust_yi),
+      tpex_dealer_self: numOrNull(spot.tpex_dealer_self_yi),
+      tpex_dealer_hedge: numOrNull(spot.tpex_dealer_hedge_yi),
+      tpex_total: numOrNull(spot.tpex_total_yi),
+      foreign_5d: numOrNull(pickVal(spot, ['total_foreign_5d_yi', 'foreign_5d_yi'], null)),
+      trust_5d: numOrNull(pickVal(spot, ['total_trust_5d_yi', 'trust_5d_yi'], null)),
+      dealer_self_5d: numOrNull(pickVal(spot, ['total_dealer_self_5d_yi', 'dealer_self_5d_yi'], null)),
+      dealer_hedge_5d: numOrNull(pickVal(spot, ['total_dealer_hedge_5d_yi', 'dealer_hedge_5d_yi'], null)),
+      insti_5d: numOrNull(pickVal(spot, ['total_insti_5d_yi', 'total_3insti_5d_yi'], null)),
+      foreign_streak: numOrNull(spot.foreign_streak),
+      trust_streak: numOrNull(spot.trust_streak),
+      dealer_self_streak: numOrNull(spot.dealer_self_streak),
+      dealer_hedge_streak: numOrNull(spot.dealer_hedge_streak),
+    },
+    deriv: {
+      has_data: Object.keys(deriv).length > 0,
+      txf_foreign_oi: numOrNull(deriv.txf_foreign_net_oi),
+      txf_foreign_chg: numOrNull(deriv.txf_foreign_oi_chg_1d),
+      txf_foreign_avg20: numOrNull(pickVal(deriv, ['txf_foreign_oi_avg_20d', 'txf_foreign_20d_avg_oi'], null)),
+      txf_trust_oi: numOrNull(deriv.txf_trust_net_oi),
+      txf_dealer_oi: numOrNull(deriv.txf_dealer_net_oi),
+      mxf_retail_oi: numOrNull(deriv.mxf_retail_net_oi),
+      mxf_total_oi: numOrNull(deriv.mxf_total_oi),
+      tmf_retail_oi: numOrNull(deriv.tmf_retail_net_oi),
+      tmf_total_oi: numOrNull(deriv.tmf_total_oi),
+      retail_equiv_net: numOrNull(deriv.combined_retail_tmf_equiv_net),
+      total_equiv_oi: numOrNull(deriv.combined_total_tmf_equiv_oi),
+      retail_ratio_pct: numOrNull(deriv.retail_long_short_ratio_pct),
+      is_settlement_day: !!deriv.is_settlement_day,
+      settlement_note: String(deriv.settlement_note || ''),
+      pc_oi_pct: numOrNull(deriv.pc_oi_ratio_pct),
+      pc_vol_pct: numOrNull(deriv.pc_volume_ratio_pct),
+      pc_date: String(deriv.pc_data_date || ''),
+    },
+    margin: {
+      data_date: marginDate,
+      is_same_day: marginSameDay,
+      bal_yi: (numOrNull(margin.twse_margin_bal_yi) || 0) > 0 ? numOrNull(margin.twse_margin_bal_yi) : null,
+      chg_1d_yi: marginDate ? numOrNull(margin.twse_margin_chg_1d_yi) : null,
+      chg_5d_yi: marginDate ? numOrNull(margin.twse_margin_chg_5d_yi) : null,
+      short_bal_lots: marginDate ? numOrNull(margin.twse_short_bal_lots) : null,
+      short_chg_1d_lots: marginDate ? numOrNull(margin.twse_short_chg_1d_lots) : null,
+    },
+    sector_rotation: Array.isArray(m.sector_rotation) ? m.sector_rotation : [],
+    history_20d: Array.isArray(m.history_20d) ? m.history_20d : [],
+    warnings: Array.isArray(m.warnings) ? m.warnings : [],
+  };
+}
+
+function buildMacroSvgChartsHtml(historyList) {
+  const raw = Array.isArray(historyList) ? historyList : [];
+  const chron = raw.slice().filter(x => x && x.trade_date).sort((a, b) => String(a.trade_date).localeCompare(String(b.trade_date)));
+  if (chron.length < 2) {
+    return `<div class="card-box" style="margin-bottom:14px;color:#94a3b8;font-size:12.5px;text-align:center;padding:18px;">
+      近 20 日大盤歷史序列累積未滿 2 日，暫不繪製趨勢圖。
+    </div>`;
+  }
+
+  const W = 380, H = 152, PL = 42, PR = 12, PT = 18, PB = 24;
+  const plotW = W - PL - PR;
+  const plotH = H - PT - PB;
+  const n = chron.length;
+  const xAt = (i) => PL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+
+  // Chart 1: TAIEX Close + MA20 + Volume Bars
+  const closes = chron.map(d => numOrNull(d.taiex && d.taiex.close));
+  const ma20s = chron.map(d => {
+    const v = numOrNull(d.taiex && d.taiex.ma20);
+    return (v !== null && v > 0) ? v : null;
+  });
+  const vols = chron.map(d => numOrNull(d.taiex && d.taiex.turnover_yi) || 0);
+  const validPx = closes.concat(ma20s).filter(v => v !== null && v > 0);
+  let svg1Body = '';
+  if (validPx.length >= 2) {
+    const minP = Math.min(...validPx) * 0.996;
+    const maxP = Math.max(...validPx) * 1.004;
+    const spanP = Math.max(1, maxP - minP);
+    const maxV = Math.max(1, ...vols);
+    const yPx = (v) => PT + plotH - ((v - minP) / spanP) * plotH;
+    const barW = Math.max(4, Math.min(13, (plotW / n) * 0.62));
+
+    const volBars = chron.map((d, i) => {
+      const v = vols[i];
+      if (v <= 0) return '';
+      const bh = Math.max(2, (v / maxV) * (plotH * 0.36));
+      const bx = xAt(i) - barW / 2;
+      const by = PT + plotH - bh;
+      return `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="rgba(56,189,248,0.22)"><title>${escHtml(d.trade_date)} 成交 ${fmtNum(v,0,'億',true)}</title></rect>`;
+    }).join('');
+
+    const closePts = [];
+    const closeDots = [];
+    chron.forEach((d, i) => {
+      if (closes[i] !== null && closes[i] > 0) {
+        const cx = xAt(i).toFixed(1);
+        const cy = yPx(closes[i]).toFixed(1);
+        closePts.push(`${cx},${cy}`);
+        closeDots.push(`<circle cx="${cx}" cy="${cy}" r="2.6" fill="#ffd700"><title>${escHtml(d.trade_date)} 加權 ${fmtNum(closes[i],1,'',true)} (${fmtSigned(d.taiex && d.taiex.chg_pct,2,'%')})</title></circle>`);
+      }
+    });
+    const maPts = [];
+    chron.forEach((d, i) => {
+      if (ma20s[i] !== null) maPts.push(`${xAt(i).toFixed(1)},${yPx(ma20s[i]).toFixed(1)}`);
+    });
+
+    svg1Body = `
+      <line x1="${PL}" y1="${PT}" x2="${W-PR}" y2="${PT}" stroke="#1e293b" stroke-width="1"/>
+      <line x1="${PL}" y1="${PT+plotH}" x2="${W-PR}" y2="${PT+plotH}" stroke="#283548" stroke-width="1"/>
+      <text x="${PL-4}" y="${PT+8}" fill="#64748b" font-size="9.5" text-anchor="end">${Math.round(maxP).toLocaleString()}</text>
+      <text x="${PL-4}" y="${PT+plotH}" fill="#64748b" font-size="9.5" text-anchor="end">${Math.round(minP).toLocaleString()}</text>
+      ${volBars}
+      ${maPts.length >= 2 ? `<polyline fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="3,2" points="${maPts.join(' ')}"/>` : ''}
+      ${closePts.length >= 2 ? `<polyline fill="none" stroke="#ffd700" stroke-width="2" points="${closePts.join(' ')}"/>` : ''}
+      ${closeDots.join('')}
+      <text x="${PL}" y="${H-6}" fill="#64748b" font-size="9.5">${escHtml(shortMd(chron[0].trade_date))}</text>
+      <text x="${W-PR}" y="${H-6}" fill="#94a3b8" font-size="9.5" text-anchor="end">${escHtml(shortMd(chron[n-1].trade_date))}</text>
+    `;
+  } else {
+    svg1Body = `<text x="${W/2}" y="${H/2}" fill="#64748b" font-size="12" text-anchor="middle">無指數序列</text>`;
+  }
+
+  // Chart 2: Spot Foreign Bar + Trust Line (億元)
+  const fVals = chron.map(d => numOrNull(d.spot_insti && d.spot_insti.total_foreign_yi) || 0);
+  const tVals = chron.map(d => numOrNull(d.spot_insti && d.spot_insti.total_trust_yi) || 0);
+  const maxAbsSpot = Math.max(10, ...fVals.map(Math.abs), ...tVals.map(Math.abs)) * 1.1;
+  const zeroY2 = PT + plotH / 2;
+  const ySpot = (v) => zeroY2 - (v / maxAbsSpot) * (plotH / 2);
+  const barW2 = Math.max(4, Math.min(13, (plotW / n) * 0.62));
+  const fBars = chron.map((d, i) => {
+    const v = fVals[i];
+    const y = v >= 0 ? ySpot(v) : zeroY2;
+    const h = Math.max(1.5, Math.abs(ySpot(v) - zeroY2));
+    const col = v >= 0 ? '#ff4242' : '#1ed760';
+    return `<rect x="${(xAt(i) - barW2/2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW2.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}" opacity="0.82"><title>${escHtml(d.trade_date)} 外資 ${fmtSigned(v,2,'億')} / 投信 ${fmtSigned(tVals[i],2,'億')}</title></rect>`;
+  }).join('');
+  const tPts = chron.map((d, i) => `${xAt(i).toFixed(1)},${ySpot(tVals[i]).toFixed(1)}`).join(' ');
+  const svg2Body = `
+    <line x1="${PL}" y1="${zeroY2.toFixed(1)}" x2="${W-PR}" y2="${zeroY2.toFixed(1)}" stroke="#475569" stroke-width="1"/>
+    <text x="${PL-4}" y="${PT+8}" fill="#64748b" font-size="9.5" text-anchor="end">+${Math.round(maxAbsSpot)}億</text>
+    <text x="${PL-4}" y="${zeroY2.toFixed(1)}" fill="#64748b" font-size="9.5" text-anchor="end">0</text>
+    <text x="${PL-4}" y="${PT+plotH}" fill="#64748b" font-size="9.5" text-anchor="end">-${Math.round(maxAbsSpot)}億</text>
+    ${fBars}
+    <polyline fill="none" stroke="#ffd700" stroke-width="1.8" points="${tPts}"/>
+    <text x="${PL}" y="${H-6}" fill="#64748b" font-size="9.5">${escHtml(shortMd(chron[0].trade_date))}</text>
+    <text x="${W-PR}" y="${H-6}" fill="#94a3b8" font-size="9.5" text-anchor="end">${escHtml(shortMd(chron[n-1].trade_date))}</text>
+  `;
+
+  // Chart 3: Retail MXF+TMF Long/Short Ratio % (with +/-25% threshold lines)
+  const rVals = chron.map(d => numOrNull(d.derivatives && d.derivatives.retail_long_short_ratio_pct) || 0);
+  const maxAbsR = Math.max(32, ...rVals.map(Math.abs)) * 1.1;
+  const zeroY3 = PT + plotH / 2;
+  const yRet = (v) => zeroY3 - (v / maxAbsR) * (plotH / 2);
+  const yPlus25 = yRet(25).toFixed(1);
+  const yMinus25 = yRet(-25).toFixed(1);
+  const rPts = chron.map((d, i) => `${xAt(i).toFixed(1)},${yRet(rVals[i]).toFixed(1)}`).join(' ');
+  const rDots = chron.map((d, i) => {
+    const v = rVals[i];
+    const col = v >= 25 ? '#ffb300' : (v <= -25 ? '#38bdf8' : '#e2e8f0');
+    const isSettle = !!(d.derivatives && d.derivatives.is_settlement_day);
+    return `<circle cx="${xAt(i).toFixed(1)}" cy="${yRet(v).toFixed(1)}" r="${isSettle ? 4 : 2.6}" fill="${col}" stroke="${isSettle ? '#f43f5e' : 'none'}" stroke-width="1.5"><title>${escHtml(d.trade_date)}${isSettle ? '(月結算)' : ''} 小微台散戶比 ${fmtSigned(v,2,'%')} | 外資台指OI ${fmtSigned(d.derivatives && d.derivatives.txf_foreign_net_oi,0,'口',true)}</title></circle>`;
+  }).join('');
+  const svg3Body = `
+    <line x1="${PL}" y1="${yPlus25}" x2="${W-PR}" y2="${yPlus25}" stroke="rgba(255,179,0,0.45)" stroke-dasharray="3,3" stroke-width="1"/>
+    <line x1="${PL}" y1="${zeroY3.toFixed(1)}" x2="${W-PR}" y2="${zeroY3.toFixed(1)}" stroke="#475569" stroke-width="1"/>
+    <line x1="${PL}" y1="${yMinus25}" x2="${W-PR}" y2="${yMinus25}" stroke="rgba(56,189,248,0.45)" stroke-dasharray="3,3" stroke-width="1"/>
+    <text x="${PL-4}" y="${yPlus25}" fill="#ffb300" font-size="9" text-anchor="end">+25%</text>
+    <text x="${PL-4}" y="${zeroY3.toFixed(1)}" fill="#64748b" font-size="9" text-anchor="end">0%</text>
+    <text x="${PL-4}" y="${yMinus25}" fill="#38bdf8" font-size="9" text-anchor="end">-25%</text>
+    <polyline fill="none" stroke="#c084fc" stroke-width="2" points="${rPts}"/>
+    ${rDots}
+    <text x="${PL}" y="${H-6}" fill="#64748b" font-size="9.5">${escHtml(shortMd(chron[0].trade_date))}</text>
+    <text x="${W-PR}" y="${H-6}" fill="#94a3b8" font-size="9.5" text-anchor="end">${escHtml(shortMd(chron[n-1].trade_date))}</text>
+  `;
+
+  return `<div class="svg-chart-grid">
+    <div class="card-box" style="padding:10px 12px;">
+      <div class="card-title" style="font-size:12.5px;margin-bottom:4px;">
+        <span>加權指數與月線走勢 (近${n}日)</span>
+        <span style="font-size:11px;color:#94a3b8;">黃線:收盤 / 藍虛線:MA20 / 柱:量</span>
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${svg1Body}</svg>
+    </div>
+    <div class="card-box" style="padding:10px 12px;">
+      <div class="card-title" style="font-size:12.5px;margin-bottom:4px;">
+        <span>現貨外資 vs 投信買賣超 (億元)</span>
+        <span style="font-size:11px;color:#94a3b8;">紅綠柱:外資 / 黃線:投信</span>
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${svg2Body}</svg>
+    </div>
+    <div class="card-box" style="padding:10px 12px;">
+      <div class="card-title" style="font-size:12.5px;margin-bottom:4px;">
+        <span>小微台散戶多空比走勢 (%)</span>
+        <span style="font-size:11px;color:#94a3b8;">±25% 極端警戒 / 紅圈:結算日</span>
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${svg3Body}</svg>
+    </div>
+  </div>`;
+}
+
+function renderMacroOverviewCardsHtml(M, opts) {
+  const options = opts || {};
+  const interactiveWatchlist = !!options.interactiveWatchlist;
+  const v2Href = options.v2LinkHref || 'latest_report_v2.html';
+
+  const warnBanner = M.warnings.length
+    ? `<div class="card-box" style="margin-bottom:10px;border-color:rgba(255,179,0,0.45);background:rgba(255,179,0,0.08);font-size:12px;color:#fde68a;">
+         <b>部分外部資料源降級使用最新快取：</b>${M.warnings.map(escHtml).join(' | ')}
+       </div>`
+    : '';
+
+  const reasonsHtml = M.light_reasons.length
+    ? M.light_reasons.map(x => `<span class="mini-tag ${M.light === 'GREEN' ? 'green' : (M.light === 'RED' ? 'red' : 'amber')}" style="font-size:11.5px;padding:2px 8px;">${escHtml(x)}</span>`).join(' ')
+    : '<span style="color:#94a3b8;font-size:12px;">依加權/櫃買月線位階、全市場漲跌廣度與期貨散戶部位綜合判定</span>';
+
+  // Box 1: Spot Institutional
+  const sp = M.spot;
+  const spotRows = [
+    ['外資及陸資', sp.twse_foreign, sp.tpex_foreign, sp.total_foreign, sp.foreign_5d, sp.foreign_streak],
+    ['投信法人', sp.twse_trust, sp.tpex_trust, sp.total_trust, sp.trust_5d, sp.trust_streak],
+    ['自營商(自行)', sp.twse_dealer_self, sp.tpex_dealer_self, sp.total_dealer_self, sp.dealer_self_5d, sp.dealer_self_streak],
+    ['自營商(避險)', sp.twse_dealer_hedge, sp.tpex_dealer_hedge, sp.total_dealer_hedge, sp.dealer_hedge_5d, sp.dealer_hedge_streak],
+    ['三大法人合計', sp.twse_total, sp.tpex_total, sp.total_insti, sp.insti_5d, null],
+  ].map(([lbl, tw, tp, tot, d5, strk], idx) => `
+    <tr style="${idx === 4 ? 'font-weight:700;background:#111927;' : ''}">
+      <td class="left-col">${lbl}</td>
+      <td class="${clsSigned(tw)}">${fmtSigned(tw, 2)}</td>
+      <td class="${clsSigned(tp)}">${fmtSigned(tp, 2)}</td>
+      <td class="${clsSigned(tot)}" style="font-weight:700;">${fmtSigned(tot, 2)}</td>
+      <td class="${clsSigned(d5)}">${fmtSigned(d5, 2)}</td>
+      <td>${strk === null ? '-' : fmtStreak(strk)}</td>
+    </tr>
+  `).join('');
+
+  // Box 2: Derivatives
+  const dv = M.deriv;
+  const rPct = dv.retail_ratio_pct;
+  const clampedR = rPct === null ? 0 : Math.max(-50, Math.min(50, rPct));
+  const barLeft = clampedR >= 0 ? 50 : (50 + clampedR);
+  const barWidth = Math.abs(clampedR);
+  const barCol = (rPct !== null && rPct >= 25) ? '#ffb300' : ((rPct !== null && rPct <= -25) ? '#38bdf8' : (clampedR >= 0 ? '#ff5252' : '#1ed760'));
+  const retailTag = rPct === null
+    ? ''
+    : (rPct >= 25 ? '<span class="mini-tag amber">散戶偏多擁擠 (≥+25%)</span>'
+       : (rPct <= -25 ? '<span class="mini-tag cyan">散戶偏空軋空 (≤-25%)</span>' : '<span class="mini-tag green">中性區間</span>'));
+  const settlePill = dv.is_settlement_day
+    ? `<span class="mini-tag amber" title="${escHtml(dv.settlement_note || '月結算轉倉日')}">結算日轉倉</span>`
+    : '';
+
+  // Box 3: TAIEX vs OTC & Breadth
+  const tx = M.taiex;
+  const ot = M.otc;
+  const br = M.breadth;
+  const txMaBadge = tx.above_ma20 === null ? '-' : (tx.above_ma20 ? '<span class="mini-tag red">站上月線</span>' : '<span class="mini-tag green">跌破月線</span>');
+  const otMaBadge = ot.above_ma20 === null ? '-' : (ot.above_ma20 ? '<span class="mini-tag red">站上月線</span>' : '<span class="mini-tag green">跌破月線</span>');
+  const totStocks = (br.up || 0) + (br.down || 0) + (br.flat || 0);
+  const upW = totStocks > 0 ? ((br.up || 0) / totStocks * 100).toFixed(1) : 0;
+  const dnW = totStocks > 0 ? ((br.down || 0) / totStocks * 100).toFixed(1) : 0;
+
+  // Box 4: Credit Margin
+  const mg = M.margin;
+  const mgDateBadge = mg.data_date
+    ? (mg.is_same_day
+        ? `<span class="mini-tag green">當日 ${escHtml(mg.data_date)}</span>`
+        : `<span class="mini-tag amber">T-1 資料日 ${escHtml(mg.data_date)} (今日尚未公布)</span>`)
+    : '<span class="mini-tag">尚無資料</span>';
+
+  // Card 2: Sector Rotation
+  let sectorRowsHtml = '';
+  if (M.sector_rotation.length) {
+    sectorRowsHtml = M.sector_rotation.map((s, idx) => {
+      const grp = String(pickVal(s, ['group', 'custom_group'], '') || '');
+      const subg = String(pickVal(s, ['subgroup', 'custom_subgroup'], '') || '');
+      const dispName = String(pickVal(s, ['label', 'name', 'key'], '') || (grp && subg ? `${grp} — ${subg}` : (subg || grp || '未分類')));
+      const cnt = pickVal(s, ['stock_count', 'count'], 0);
+      const avgSc = numOrNull(pickVal(s, ['avg_accum_score', 'avg_score'], null));
+      const posCnt = pickVal(s, ['accum_pos_count', 'bull_count'], 0);
+      const buyCnt = pickVal(s, ['buy_ready_count', 'buy_count'], 0);
+      const yelCnt = pickVal(s, ['yellow_flag_count', 'yellow_count'], 0);
+      const redCnt = pickVal(s, ['red_flag_count', 'red_count'], 0);
+      const scGrade = avgSc === null ? 'B' : (avgSc >= 80 ? 'S' : (avgSc >= 65 ? 'A' : (avgSc >= 45 ? 'B' : (avgSc >= 30 ? 'C' : 'D'))));
+
+      const rawTop = Array.isArray(s.top_stocks) ? s.top_stocks : [];
+      const topHtml = rawTop.map(ts => {
+        if (ts && typeof ts === 'object') {
+          const tSid = String(ts.stock_id || '');
+          const tName = String(ts.stock_name || tSid);
+          const tSc = numOrNull(ts.accum_score);
+          const label = `${tSid} ${tName}${tSc !== null ? '(' + Math.round(tSc) + ')' : ''}`;
+          if (interactiveWatchlist) {
+            return `<span class="b-pill streak" style="cursor:pointer;" onclick="event.stopPropagation(); selectStockFromMacro('${escHtml(tSid)}');">${escHtml(label)}</span>`;
+          }
+          return `<a class="b-pill streak" style="text-decoration:none;" href="${escHtml(v2Href)}#stock=${encodeURIComponent(tSid)}" onclick="event.stopPropagation();">${escHtml(label)}</a>`;
+        }
+        return `<span class="b-pill">${escHtml(ts)}</span>`;
+      }).join(' ') || '<span style="color:#64748b;">-</span>';
+
+      const rowClick = interactiveWatchlist
+        ? `onclick="filterBySectorRow('${escHtml(grp)}', '${escHtml(subg)}', '${escHtml(dispName)}')"`
+        : `onclick="window.location.href='${escHtml(v2Href)}#group=${encodeURIComponent(grp || dispName)}${subg ? '&subgroup=' + encodeURIComponent(subg) : ''}'"`;
+
+      return `<tr class="clickable-row" ${rowClick} title="點擊篩選此族群自選股">
+        <td class="left-col"><b>#${idx + 1}</b> &nbsp; <span style="color:#fff;font-weight:700;">${escHtml(dispName)}</span></td>
+        <td>${fmtNum(cnt, 0)}</td>
+        <td><span class="v2-score-pill v2-sc-${scGrade}">${fmtNum(avgSc, 1)} 分</span></td>
+        <td class="${posCnt > 0 ? 'up' : 'flat'}">${fmtNum(posCnt, 0)} 檔</td>
+        <td style="font-weight:700;color:${buyCnt > 0 ? '#f4c860' : '#94a3b8'};">${buyCnt > 0 ? buyCnt + ' 檔' : '0'}</td>
+        <td class="${yelCnt > 0 ? 'warn-txt' : 'flat'}">${fmtNum(yelCnt, 0)}</td>
+        <td class="${redCnt > 0 ? 'danger-txt' : 'flat'}">${fmtNum(redCnt, 0)}</td>
+        <td class="left-col">${topHtml}</td>
+      </tr>`;
+    }).join('');
+  } else {
+    sectorRowsHtml = `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:16px;">目前無自選族群輪動統計資料</td></tr>`;
+  }
+
+  // Card 3: 20D History Table
+  const histSorted = M.history_20d.slice().sort((a, b) => String(b.trade_date || '').localeCompare(String(a.trade_date || '')));
+  const histRowsHtml = histSorted.length ? histSorted.map(h => {
+    const hTx = h.taiex || {};
+    const hOt = h.otc || {};
+    const hSp = h.spot_insti || {};
+    const hDv = h.derivatives || {};
+    const hMg = h.margin || {};
+    const settleMark = hDv.is_settlement_day ? ' <span class="mini-tag amber">結</span>' : '';
+    const rVal = numOrNull(hDv.retail_long_short_ratio_pct);
+    const rCls = rVal === null ? 'flat' : (rVal >= 25 ? 'warn-txt' : (rVal <= -25 ? 'cyan-txt' : clsSigned(rVal)));
+    const mgDateNote = (hMg.data_date && hMg.data_date !== h.trade_date) ? ` <span style="font-size:10.5px;color:#ffb300;">(${escHtml(shortMd(hMg.data_date))})</span>` : '';
+    return `<tr>
+      <td class="left-col" style="font-weight:700;white-space:nowrap;">${escHtml(h.trade_date || '-')}${settleMark}</td>
+      <td class="${clsSigned(hTx.chg_pct)}"><b>${fmtNum(hTx.close, 1, '', true)}</b> (${fmtSigned(hTx.chg_pct, 2, '%')}) <span style="color:#94a3b8;font-size:11px;">/ ${fmtNum(hTx.turnover_yi, 0, '億', true)}</span></td>
+      <td class="${clsSigned(hOt.chg_pct)}">${(numOrNull(hOt.close) || 0) > 0 ? `${fmtNum(hOt.close, 2)} (${fmtSigned(hOt.chg_pct, 2, '%')})` : '-'}</td>
+      <td class="${clsSigned(hSp.total_foreign_yi)}" style="font-weight:700;">${fmtSigned(hSp.total_foreign_yi, 2)}</td>
+      <td class="${clsSigned(hSp.total_trust_yi)}">${fmtSigned(hSp.total_trust_yi, 2)}</td>
+      <td><span class="${clsSigned(hSp.total_dealer_self_yi)}">${fmtSigned(hSp.total_dealer_self_yi, 2)}</span> / <span class="${clsSigned(hSp.total_dealer_hedge_yi)}">${fmtSigned(hSp.total_dealer_hedge_yi, 2)}</span></td>
+      <td class="${clsSigned(hDv.txf_foreign_net_oi)}">${fmtSigned(hDv.txf_foreign_net_oi, 0, '', true)} <span class="${clsSigned(hDv.txf_foreign_oi_chg_1d)}" style="font-size:11px;">(${fmtSigned(hDv.txf_foreign_oi_chg_1d, 0, '', true)})</span></td>
+      <td class="${rCls}" style="font-weight:700;">${fmtSigned(rVal, 2, '%')}</td>
+      <td>${fmtNum(hDv.pc_oi_ratio_pct, 1, '%')}</td>
+      <td class="${clsSigned(hMg.twse_margin_chg_1d_yi)}">${hMg.data_date ? fmtSigned(hMg.twse_margin_chg_1d_yi, 2) + mgDateNote : '-'}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="10" style="text-align:center;color:#64748b;padding:16px;">尚無近 20 日盤後歷史明細</td></tr>`;
+
+  return `
+    ${warnBanner}
+    <div class="macro-hero ${M.light_cls}">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="mkt-light-pill ${M.light_cls}" style="font-size:14px;padding:4px 13px;cursor:default;">${M.light_icon} ${M.light} | ${escHtml(M.light_label)}</span>
+          <span style="font-size:14px;font-weight:800;color:#fff;">建議資金水位：<span style="color:var(--yellow);font-size:17px;">${M.exposure_pct}%</span></span>
+          ${M.watchlist_breadth_pct !== null ? `<span style="font-size:12.5px;color:#cbd5e1;">自選股站上月線廣度：<b>${fmtNum(M.watchlist_breadth_pct, 1, '%')}</b></span>` : ''}
+        </div>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span style="font-size:12px;color:#94a3b8;font-weight:700;">診斷依據：</span>${reasonsHtml}
+        </div>
+      </div>
+      <div style="text-align:right;font-size:12px;color:#94a3b8;">
+        <div>盤後資料基準日：<b style="color:#fff;">${escHtml(M.trade_date || '-')}</b></div>
+        <div style="margin-top:3px;">第一性原則：必須實質站上月線，嚴禁破線靠均線斜率誤亮綠燈</div>
+      </div>
+    </div>
+
+    <div class="macro-quad-grid">
+      <div class="card-box">
+        <div class="card-title">
+          <span>現貨三大法人買賣超 (上市 + 上櫃 / 億元)</span>
+          <span style="font-size:11.5px;color:#94a3b8;">自營商拆分為自行買賣與權證避險</span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="sub-tbl">
+            <thead><tr><th class="left-col">法人別</th><th>上市</th><th>上櫃</th><th>今日合計</th><th>近5日累計</th><th>連續動向</th></tr></thead>
+            <tbody>${spotRows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="card-title">
+          <span>期貨與選擇權衍生品籌碼 (TAIFEX)</span>
+          ${settlePill}
+        </div>
+        <div class="kv-row">
+          <span class="kv-lbl">外資台指期 (TXF) 淨未平倉</span>
+          <span class="kv-val"><span class="${clsSigned(dv.txf_foreign_oi)}">${fmtSigned(dv.txf_foreign_oi, 0, ' 口', true)}</span> <span style="font-size:11.5px;color:#94a3b8;">(單日 <b class="${clsSigned(dv.txf_foreign_chg)}">${fmtSigned(dv.txf_foreign_chg, 0, ' 口', true)}</b> / 20D均 ${fmtNum(dv.txf_foreign_avg20, 0, '口', true)})</span></span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-lbl">投信 / 自營商 台指期淨未平倉</span>
+          <span class="kv-val"><span class="${clsSigned(dv.txf_trust_oi)}">${fmtSigned(dv.txf_trust_oi, 0, ' 口', true)}</span> ／ <span class="${clsSigned(dv.txf_dealer_oi)}">${fmtSigned(dv.txf_dealer_oi, 0, ' 口', true)}</span></span>
+        </div>
+        <div style="padding:6px 0;border-bottom:1px dashed #1a2330;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;flex-wrap:wrap;gap:6px;">
+            <span class="kv-lbl">小微台市值加權散戶多空比 (1小台 = 5微台)</span>
+            <span class="kv-val"><b class="${rPct !== null && rPct >= 25 ? 'warn-txt' : (rPct !== null && rPct <= -25 ? 'cyan-txt' : clsSigned(rPct))}" style="font-size:14px;">${fmtSigned(rPct, 2, '%')}</b> &nbsp;${retailTag}</span>
+          </div>
+          <div class="retail-gauge-track" title="左半部(<0%)散戶偏空、右半部(>0%)散戶偏多；±25%為極端警戒線">
+            <div class="retail-gauge-mark-l"></div>
+            <div class="retail-gauge-center"></div>
+            <div class="retail-gauge-mark-r"></div>
+            <div style="position:absolute;top:0;bottom:0;left:${barLeft.toFixed(1)}%;width:${barWidth.toFixed(1)}%;background:${barCol};"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;">
+            <span>-50% (軋空)</span>
+            <span>小台散戶 ${fmtSigned(dv.mxf_retail_oi, 0, '口', true)} / 微台散戶 ${fmtSigned(dv.tmf_retail_oi, 0, '口', true)}</span>
+            <span>+50% (散戶多單擁擠)</span>
+          </div>
+        </div>
+        <div class="kv-row">
+          <span class="kv-lbl">台指選擇權 Put/Call Ratio ${dv.pc_date ? '(' + escHtml(shortMd(dv.pc_date)) + ')' : ''}</span>
+          <span class="kv-val">未平倉 P/C <b class="${(dv.pc_oi_pct || 0) >= 105 ? 'up' : ((dv.pc_oi_pct || 100) <= 85 ? 'down' : 'flat')}">${fmtNum(dv.pc_oi_pct, 2, '%')}</b> <span style="color:#94a3b8;font-size:11.5px;">(成交量 P/C ${fmtNum(dv.pc_vol_pct, 2, '%')})</span></span>
+        </div>
+        ${dv.is_settlement_day ? `<div style="margin-top:5px;font-size:11.5px;color:#ffd54f;">提示：${escHtml(dv.settlement_note || '今日為月結算轉倉日，外資OI單日增減含自然到期結算基期跳動，不視為單日異常砍倉。')}</div>` : ''}
+      </div>
+
+      <div class="card-box">
+        <div class="card-title">
+          <span>加權 vs 櫃買位階量能 & 上市普通股漲跌廣度</span>
+          <span style="font-size:11.5px;color:#94a3b8;">辨識「拉積盤」結構背離</span>
+        </div>
+        <div class="tbl-wrap" style="margin-bottom:8px;">
+          <table class="sub-tbl">
+            <thead><tr><th class="left-col">指數</th><th>收盤</th><th>單日漲跌</th><th>5日漲跌</th><th>月線 (MA20)</th><th>成交額 / 量比</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="left-col"><b>加權指數</b></td>
+                <td class="${clsSigned(tx.chg_pct)}" style="font-weight:700;">${fmtNum(tx.close, 2, '', true)}</td>
+                <td class="${clsSigned(tx.chg_pct)}">${fmtSigned(tx.chg_pts, 1)} (${fmtSigned(tx.chg_pct, 2, '%')})</td>
+                <td class="${clsSigned(tx.ret_5d_pct)}">${fmtSigned(tx.ret_5d_pct, 2, '%')}</td>
+                <td>${fmtNum(tx.ma20, 1, '', true)}${tx.ma20_slope_up === null ? '' : (tx.ma20_slope_up ? '↑' : '↓')} ${txMaBadge}</td>
+                <td>${fmtNum(tx.turnover_yi, 0, '億', true)} (${fmtNum(tx.vol_ratio_20d, 2, 'x')})</td>
+              </tr>
+              <tr>
+                <td class="left-col"><b>櫃買 OTC</b></td>
+                <td class="${clsSigned(ot.chg_pct)}" style="font-weight:700;">${fmtNum(ot.close, 2, '', true)}</td>
+                <td class="${clsSigned(ot.chg_pct)}">${fmtSigned(ot.chg_pts, 2)} (${fmtSigned(ot.chg_pct, 2, '%')})</td>
+                <td class="${clsSigned(ot.ret_5d_pct)}">${fmtSigned(ot.ret_5d_pct, 2, '%')}</td>
+                <td>${fmtNum(ot.ma20, 2, '', true)}${ot.ma20_slope_up === null ? '' : (ot.ma20_slope_up ? '↑' : '↓')} ${otMaBadge}</td>
+                <td>${ot.turnover_yi !== null ? fmtNum(ot.turnover_yi, 1, '億', true) : '-'} (${fmtNum(ot.vol_ratio_20d, 2, 'x')})</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <span>上市普通股：上漲 <b class="up">${fmtNum(br.up, 0)}</b> 家 (漲停 <b class="up">${fmtNum(br.limit_up, 0)}</b>) ／ 下跌 <b class="down">${fmtNum(br.down, 0)}</b> 家 (跌停 <b class="down">${fmtNum(br.limit_down, 0)}</b>) ／ 持平 <b>${fmtNum(br.flat, 0)}</b></span>
+          <span>漲跌比 <b>${fmtNum(br.adv_dec_ratio, 2)}</b> | 上漲佔比 <b>${fmtNum(br.up_share_pct, 1, '%')}</b></span>
+        </div>
+        ${totStocks > 0 ? `<div style="display:flex;height:7px;border-radius:4px;overflow:hidden;margin-top:6px;background:#334155;">
+          <div style="width:${upW}%;background:var(--up);"></div>
+          <div style="width:${dnW}%;background:var(--down);"></div>
+        </div>` : ''}
+      </div>
+
+      <div class="card-box">
+        <div class="card-title">
+          <span>上市信用交易融資融券水位</span>
+          ${mgDateBadge}
+        </div>
+        <div class="kv-row">
+          <span class="kv-lbl">上市融資餘額</span>
+          <span class="kv-val" style="font-size:14px;">${fmtNum(mg.bal_yi, 2, ' 億元', true)}</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-lbl">融資單日增減 (1D)</span>
+          <span class="kv-val ${clsSigned(mg.chg_1d_yi)}">${fmtSigned(mg.chg_1d_yi, 2, ' 億元')}</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-lbl">融資近 5 日累計增減 (5D)</span>
+          <span class="kv-val ${clsSigned(mg.chg_5d_yi)}">${fmtSigned(mg.chg_5d_yi, 2, ' 億元')}</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-lbl">上市融券餘額 / 單日增減</span>
+          <span class="kv-val">${fmtNum(mg.short_bal_lots, 0, ' 張', true)} <span class="${clsSigned(mg.short_chg_1d_lots)}">(${fmtSigned(mg.short_chg_1d_lots, 0, ' 張', true)})</span></span>
+        </div>
+        <div style="margin-top:6px;font-size:11.5px;color:#94a3b8;line-height:1.45;">
+          註：證交所信用交易常於晚間 20:30 後方才公布當日數字；傍晚 18:00 排程執行時系統自動回溯最近已公布交易日並明確標示日期，絕不以 0 誤導或錯配當日融券。
+        </div>
+      </div>
+    </div>
+
+    ${buildMacroSvgChartsHtml(M.history_20d)}
+
+    <div class="card-box" style="margin-bottom:14px;">
+      <div class="card-title">
+        <span>富邦 e01 自選族群／次分類資金輪動排行</span>
+        <span style="font-size:11.5px;color:#94a3b8;">${interactiveWatchlist ? '點擊任一列即可自動篩選左側自選股清單；點擊代表股直接查看明細' : '點擊任一族群或代表股即可跳轉至 V2 個股看板對應清單'}</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="sub-tbl">
+          <thead>
+            <tr>
+              <th class="left-col">族群 / 次分類</th>
+              <th>檔數</th>
+              <th>平均吸籌強度</th>
+              <th>偏多檔數 (≥65)</th>
+              <th>可布局檔數</th>
+              <th>黃燈數</th>
+              <th>紅燈數</th>
+              <th class="left-col">領漲吸籌代表股</th>
+            </tr>
+          </thead>
+          <tbody>${sectorRowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-box">
+      <div class="card-title">
+        <span>近 20 日大盤盤後籌碼序列明細表</span>
+        <span style="font-size:11.5px;color:#94a3b8;">共 ${histSorted.length} 個交易日</span>
+      </div>
+      <div class="tbl-wrap" style="max-height:460px;overflow-y:auto;">
+        <table class="sub-tbl">
+          <thead>
+            <tr>
+              <th class="left-col">日期</th>
+              <th>加權 (漲跌% / 成交億)</th>
+              <th>櫃買 (漲跌%)</th>
+              <th>外資現貨(億)</th>
+              <th>投信現貨(億)</th>
+              <th>自營自行 / 避險(億)</th>
+              <th>外資台指OI (增減)</th>
+              <th>小微台散戶比%</th>
+              <th>P/C Ratio%</th>
+              <th>融資增減(億)</th>
+            </tr>
+          </thead>
+          <tbody>${histRowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+(function initMarketPage() {
+  const M = normalizeMacro(MACRO_RAW, BOARD_DATE);
+  document.getElementById('marketMain').innerHTML = renderMacroOverviewCardsHtml(M, {
+    interactiveWatchlist: false,
+    v2LinkHref: V2_LINK_HREF,
+  });
+})();
+</script>
+</body>
+</html>
